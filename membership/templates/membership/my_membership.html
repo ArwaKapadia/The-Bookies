@@ -1,0 +1,146 @@
+{% extends 'store/base.html' %}
+{% load static %}
+{% block title %}My Membership{% endblock %}
+
+{% block content %}
+<div style="max-width:900px;margin:0 auto">
+  <h1 style="margin-bottom:12px">My Membership</h1>
+  <p class="muted" style="margin-bottom:18px">View your current plan, manage renewal, or deactivate.</p>
+
+  <style>
+    /* Base cards and layout */
+    .mm-card{background:#fff;border:1px solid #e7dccf;border-radius:14px;padding:18px 20px;box-shadow:0 8px 24px rgba(0,0,0,.06);margin-bottom:18px}
+    .mm-row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+    .mm-title{font-weight:800;color:#3d2a20;margin:0}
+    .badge{display:inline-block;background:#A1866F;color:#fff;padding:3px 10px;border-radius:999px;font-size:12px;margin-left:8px}
+    .mm-meta{color:#666;font-size:13px;margin-top:6px}
+    .mm-actions{display:flex;gap:10px}
+    .mm-btn{background:#A1866F;color:#fff;border:0;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700;text-decoration:none;display:inline-block;box-shadow:0 6px 14px rgba(161,134,111,.25)}
+    .mm-btn.secondary{background:#dc3545;box-shadow:0 6px 14px rgba(220,53,69,.25)}
+    .mm-btn:disabled{opacity:.6;cursor:not-allowed}
+    .muted{color:#666}
+
+    /* Grid for plan detail */
+    .mm-grid{display:grid;grid-template-columns: 1.2fr .8fr;gap:18px}
+    @media (max-width: 768px){.mm-grid{grid-template-columns:1fr}}
+    .mm-section-title{font-weight:800;color:#3d2a20;margin:6px 0 8px 0}
+    .feat-list{list-style:none;margin:0;padding:0}
+    .feat-list li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #eee}
+    .feat-list li:last-child{border-bottom:0}
+    .feat-icon{color:#2e7d32;flex:0 0 18px;line-height:1.2}
+    .feat-text{color:#43332a}
+
+    /* Side card with badge */
+    .plan-side{background:#fffaf4;border:1px solid #f0e2d2;border-radius:12px;padding:14px;text-align:center}
+    .plan-side img{width:72px;height:72px;object-fit:contain;margin:6px auto 8px auto;display:block}
+    .plan-label{font-weight:800;color:#3d2a20;margin:0}
+    .plan-caption{color:#7a6a5d;font-size:12px;margin-top:4px}
+  </style>
+
+  {% if active_membership %}
+  <div class="mm-card">
+    <div class="mm-row" style="margin-bottom:8px">
+      <div>
+        <h3 class="mm-title">{{ active_membership.plan.name }}<span class="badge">{{ active_membership.billing_period|title }}</span></h3>
+        <div class="mm-meta">Started: {{ active_membership.start_date }} · Ends: {{ active_membership.end_date }}</div>
+      </div>
+      <div class="mm-actions">
+        <form method="post" action="">
+          {% csrf_token %}
+          <input type="hidden" name="sub_id" value="{{ active_membership.id }}"/>
+          <button class="mm-btn secondary" name="action" value="deactivate" type="submit">Deactivate</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="mm-grid">
+      <div>
+        <div class="mm-section-title">What's included</div>
+        <ul class="feat-list">
+          {% if active_membership.plan.key == 'basic' %}
+            <li><span class="feat-icon">✓</span><span class="feat-text">Standard library access with monthly borrowing limits</span></li>
+            <li><span class="feat-icon">✓</span><span class="feat-text">Occasional member-only deals and newsletters</span></li>
+            <li><span class="feat-icon">✓</span><span class="feat-text">Community events access</span></li>
+          {% elif active_membership.plan.key == 'plus' %}
+            <li><span class="feat-icon">✓</span><span class="feat-text">Everything in Basic, plus higher borrowing limits</span></li>
+            <li><span class="feat-icon">✓</span><span class="feat-text">Member discounts and early access to sales</span></li>
+            <li><span class="feat-icon">✓</span><span class="feat-text">Priority email support</span></li>
+          {% elif active_membership.plan.key == 'premium' %}
+            <li><span class="feat-icon">✓</span><span class="feat-text">All Plus benefits with priority services</span></li>
+            <li><span class="feat-icon">✓</span><span class="feat-text">Free rentals and exclusive premium deals</span></li>
+            <li><span class="feat-icon">✓</span><span class="feat-text">Early releases & member-only previews</span></li>
+          {% elif active_membership.plan.key == 'elite' %}
+            <li><span class="feat-icon">✓</span><span class="feat-text">VIP support and concierge assistance</span></li>
+            <li><span class="feat-icon">✓</span><span class="feat-text">Maximum rewards, exclusive events & launches</span></li>
+            <li><span class="feat-icon">✓</span><span class="feat-text">Earliest release access and special invitations</span></li>
+          {% else %}
+            <li><span class="feat-icon">✓</span><span class="feat-text">Core membership benefits</span></li>
+          {% endif %}
+        </ul>
+      </div>
+      <div>
+        <div class="plan-side">
+          {% if active_membership.plan.key == 'basic' %}
+            <img src="{% static 'images/badges/basic.svg' %}" alt="Basic Badge"/>
+          {% elif active_membership.plan.key == 'plus' %}
+            <img src="{% static 'images/badges/plus.svg' %}" alt="Plus Badge"/>
+          {% elif active_membership.plan.key == 'premium' %}
+            <img src="{% static 'images/badges/premium.svg' %}" alt="Premium Badge"/>
+          {% elif active_membership.plan.key == 'elite' %}
+            <img src="{% static 'images/badges/elite.svg' %}" alt="Elite Badge"/>
+          {% else %}
+            <img src="{% static 'images/logo.png' %}" alt="Membership Badge"/>
+          {% endif %}
+          <div class="plan-label">{{ active_membership.plan.name }}</div>
+          <div class="plan-caption">
+            {% if active_membership.plan.key == 'basic' %}Entry-level membership with standard access and occasional perks
+            {% elif active_membership.plan.key == 'plus' %}Mid-level membership with improved benefits, discounts, and early access
+            {% elif active_membership.plan.key == 'premium' %}High-tier membership with priority services, free rentals, and exclusive deals
+            {% elif active_membership.plan.key == 'elite' %}Top-tier membership with VIP benefits, early releases, and maximum rewards
+            {% else %}Current plan benefits summary
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="mm-card">
+    <div class="mm-row">
+      <div>
+        <h3 class="mm-title">No active membership</h3>
+        <div class="mm-meta">Choose a plan that fits you.</div>
+      </div>
+      <div>
+        <a class="mm-btn" href="{% url 'membership:list' %}">Browse Plans</a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <h3 style="margin:16px 0 8px 0">History</h3>
+  {% if subs %}
+    {% for s in subs %}
+    <div class="mm-card" style="background:#fffdf8">
+      <div class="mm-row">
+        <div>
+          <div class="mm-title" style="font-weight:700">{{ s.plan.name }}<span class="badge">{{ s.billing_period|title }}</span></div>
+          <div class="mm-meta">{{ s.start_date }} → {{ s.end_date|default:'—' }} · Status: {{ s.status|title }}</div>
+        </div>
+        <div class="mm-actions">
+          {% if s.status != 'active' %}
+          <form method="post" action="">
+            {% csrf_token %}
+            <input type="hidden" name="sub_id" value="{{ s.id }}"/>
+            <button class="mm-btn" name="action" value="renew" type="submit">Renew</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="muted">No membership records yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

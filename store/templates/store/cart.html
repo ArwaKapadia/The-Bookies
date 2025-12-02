@@ -1,0 +1,108 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Your Cart{% endblock %}
+
+{% block content %}
+<h1>Your Cart</h1>
+
+{# ✅ Flash Messages #}
+{% if messages %}
+    <ul style="list-style: none; padding: 0;">
+        {% for message in messages %}
+            <li style="background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; padding: 10px; margin-bottom: 10px;">
+                {{ message }}
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+{# ✅ Cart Items #}
+{% if cart_items %}
+    {% for item in cart_items %}
+        <div style="border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; background-color: #f9f9f9; border-radius: 8px;">
+            {% if item.product.preview_image %}
+                <img src="{{ item.product.preview_image.url }}" alt="Preview" style="width: 120px; height: auto; max-height: 150px; object-fit: cover; float: right; margin-left: 10px; border-radius: 5px;">
+            {% endif %}
+
+            <h3>{{ item.product.title }}</h3>
+
+            {% if item.product.author %}
+                <p><strong>Author:</strong> {{ item.product.author }}</p>
+            {% endif %}
+
+            <p>{{ item.product.description|truncatechars:100 }}</p>
+            <p><strong>Price:</strong> ₹{{ item.product.price }}</p>
+
+            <!-- Quantity Controls -->
+            <div style="margin: 15px 0; display: flex; align-items: center; gap: 10px;">
+                <strong>Quantity:</strong>
+                <form method="post" action="{% url 'update_cart_quantity' item.product.id %}" style="display: inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="decrease">
+                    <button type="submit" style="background-color: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;">
+                        -
+                    </button>
+                </form>
+                
+                <span style="font-weight: bold; font-size: 18px; margin: 0 10px;">{{ item.quantity }}</span>
+                
+                <form method="post" action="{% url 'update_cart_quantity' item.product.id %}" style="display: inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="increase">
+                    <button type="submit" style="background-color: #28a745; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;">
+                        +
+                    </button>
+                </form>
+            </div>
+            
+            <p><strong>Subtotal:</strong> ₹{{ item.product.price|floatformat:2 }} × {{ item.quantity }} = ₹{% widthratio item.product.price 1 item.quantity %}</p>
+
+            <a href="{% url 'remove_from_cart' item.product.id %}">
+                <button style="background-color: red; color: white; border: none; padding: 8px 12px; border-radius: 5px; margin-right: 10px;">
+                    Remove from Cart
+                </button>
+            </a>
+            <a href="{% url 'save_for_later' item.product.id %}">
+                <button style="background-color: #ffc107; color: black; border: none; padding: 8px 12px; border-radius: 5px; margin-right: 10px;">
+                    Save for Later
+                </button>
+            </a>
+
+            {# ✅ Show individual "Buy Now" only when there's one item #}
+            {% if cart_items|length == 1 %}
+                <a href="{% url 'checkout' %}">
+                    <button style="background-color: green; color: white; border: none; padding: 8px 12px; border-radius: 5px;">
+                        Buy Now
+                    </button>
+                </a>
+            {% endif %}
+        </div>
+    {% endfor %}
+
+    {# ✅ Total Price #}
+    <div style="text-align: right; margin-top: 30px; font-size: 18px; padding: 20px; background-color: #e9ecef; border-radius: 8px;">
+        <strong>Total Price: ₹{{ total_price|floatformat:2 }}</strong>
+    </div>
+
+    {# ✅ Buy All Button #}
+    {% if cart_items|length > 1 %}
+        <div style="text-align: right; margin-top: 20px;">
+            <a href="{% url 'checkout' %}">
+                <button style="background-color: green; color: white; border: none; padding: 10px 20px; border-radius: 5px; font-size: 16px; font-weight: bold;">
+                    Buy All Items
+                </button>
+            </a>
+        </div>
+    {% endif %}
+{% else %}
+    <div style="text-align: center; padding: 50px; background-color: #f9f9f9; border-radius: 8px;">
+        <h3>Your cart is empty</h3>
+        <p>Add some books to get started!</p>
+        <a href="{% url 'home' %}">
+            <button style="background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; font-size: 16px;">
+                Continue Shopping
+            </button>
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

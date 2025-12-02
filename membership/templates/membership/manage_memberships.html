@@ -1,0 +1,81 @@
+{% extends 'store/base.html' %}
+{% block title %}Manage Memberships – Admin{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom:14px">Manage Memberships</h1>
+<p class="muted" style="margin-bottom:18px">View users and their active memberships. Manage Premium and Elite free rentals (yearly for Premium, quarterly for Elite).
+{% if free_mode %}<br><em>Counts are updated automatically when users rent. Use Reset (period start) only if needed.</em>{% endif %}
+</p>
+
+<style>
+  .mm-wrap{max-width:1100px;margin:0 auto}
+  .mm-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .mm-card{background:#fff;border:1px solid #e7dccf;border-radius:12px;padding:14px 16px;box-shadow:0 6px 14px rgba(0,0,0,.05)}
+  .mm-row{display:flex;justify-content:space-between;align-items:center}
+  .mm-user{font-weight:700;color:#3d2a20}
+  .mm-plan{font-weight:800;color:#A1866F}
+  .mm-meta{color:#666;font-size:13px;margin-top:6px}
+  .mm-actions{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+  .mm-actions form{display:inline}
+  .btn-mini{border:1px solid #e7dccf;background:#f9f6f2;color:#3d2a20;padding:4px 8px;border-radius:6px;font-size:12px}
+  .btn-mini:hover{background:#efe6dc}
+  .badge{display:inline-block;background:#A1866F;color:#fff;padding:2px 8px;border-radius:8px;font-size:12px;margin-left:8px}
+  @media(max-width:800px){.mm-grid{grid-template-columns:1fr}}
+</style>
+
+<div class="mm-wrap">
+  <div class="mm-grid">
+    {% for s in subs %}
+      <div class="mm-card">
+        <div class="mm-row">
+          <div>
+            <div class="mm-user">{{ s.user.get_full_name|default:s.user.username }}</div>
+            <div class="mm-meta">Started: {{ s.start_date }} · Ends: {{ s.end_date|default:'—' }}</div>
+            <div class="mm-meta">
+              {% if s.plan.key == 'premium' %}
+                Free rentals used: <strong>{{ s.free_rentals_used|default:0 }}/3</strong> · <em>per year</em>
+              {% elif s.plan.key == 'elite' %}
+                Free rentals used: <strong>{{ s.free_rentals_used|default:0 }}/1</strong> · <em>per quarter</em>
+              {% else %}
+                Free rentals used: <strong>{{ s.free_rentals_used|default:0 }}</strong>
+              {% endif %}
+              {% if s.free_rentals_period_start %}
+                · Period start: {{ s.free_rentals_period_start }}
+              {% endif %}
+            </div>
+            {% if s.plan.key == 'premium' or s.plan.key == 'elite' %}
+            <div class="mm-actions">
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="sub_id" value="{{ s.id }}"/>
+                <input type="hidden" name="action" value="reset_free"/>
+                <button class="btn-mini" type="submit">
+                  {% if s.plan.key == 'premium' %}Reset (Jan 1){% else %}Reset (Quarter start){% endif %}
+                </button>
+              </form>
+              {% if not free_mode %}
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="sub_id" value="{{ s.id }}"/>
+                <input type="hidden" name="action" value="dec_free"/>
+                <button class="btn-mini" type="submit">-1</button>
+              </form>
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="sub_id" value="{{ s.id }}"/>
+                <input type="hidden" name="action" value="inc_free"/>
+                <button class="btn-mini" type="submit">+1</button>
+              </form>
+              {% endif %}
+            </div>
+            {% endif %}
+          </div>
+          <div class="mm-plan">{{ s.plan.name }}<span class="badge">{{ s.billing_period|title }}</span></div>
+        </div>
+      </div>
+    {% empty %}
+      <p>No memberships yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

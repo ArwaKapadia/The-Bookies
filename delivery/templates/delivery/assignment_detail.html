@@ -1,0 +1,155 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<style>
+  .page-header{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    margin:10px auto 18px auto; padding:10px 12px; border-radius:10px;
+    background: linear-gradient(180deg, #ffffff 0%, #fafafa 100%);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.02), 0 6px 18px rgba(0,0,0,0.06);
+  }
+  .page-title{margin:0;font-size:22px;letter-spacing:.2px;color:#1f2937}
+  .btn-back{
+    display:inline-flex;align-items:center;gap:8px; padding:8px 12px;
+    background:#f3f4f6;color:#111827;border:1px solid #e5e7eb;border-radius:8px;
+    text-decoration:none;font-weight:500;transition:all .2s ease;
+  }
+  .btn-back:hover{background:#e5e7eb;transform:translateY(-1px)}
+  .card{border:1px solid #eef2f7;border-radius:12px;overflow:hidden;
+        box-shadow:0 2px 10px rgba(17,24,39,0.04)}
+  .card-header{background:#f9fafb;border-bottom:1px solid #eef2f7}
+  .card-header h5{font-size:16px;font-weight:600;color:#111827;margin:0}
+  .card-body p{margin:.25rem 0;color:#374151}
+  .badge{padding:.35rem .6rem;border-radius:999px;font-weight:600}
+  .bg-success{background:#d1fae5;color:#065f46}
+  .bg-danger{background:#fee2e2;color:#991b1b}
+  .bg-warning{background:#fef3c7;color:#92400e}
+  .bg-info{background:#e0f2fe;color:#075985}
+  ul.product-list{padding-left:18px;margin:6px 0}
+  ul.product-list li{margin:2px 0}
+  .meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width: 768px){.meta-grid{grid-template-columns:1fr}.page-header{flex-wrap:wrap}}
+  .actions-bar{display:flex;gap:10px;flex-wrap:wrap}
+  .btn-warning{background:#f59e0b;border:1px solid #f59e0b;color:#111827;border-radius:8px}
+  .btn-warning:hover{filter:brightness(0.98)}
+  .btn-secondary{background:#e5e7eb;border:1px solid #d1d5db;color:#111827;border-radius:8px}
+  .btn-secondary:hover{background:#d1d5db}
+  .section-title{font-size:15px;color:#6b7280;margin:0}
+  .subtle{color:#6b7280}
+  .sidebar-card .card-header{background:#ffffff}
+  .container{max-width:1100px}
+  .divider{height:1px;background:#eef2f7;margin:6px 0 10px 0}
+</style>
+<div class="container">
+    <div class="page-header">
+        <a href="#" onclick="history.back(); return false;" class="btn-back">
+            <i class="fa-solid fa-arrow-left"></i> Back
+        </a>
+        <h1 class="page-title">{{ title }}</h1>
+    </div>
+    <div class="row">
+        <div class="col-md-8">
+            
+            <div class="card mb-4">
+                <div class="card-header">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                        <h5 class="mb-0">Order Information</h5>
+                        <span class="section-title">Order #{{ assignment.order.id }}</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="meta-grid">
+                        <div>
+                            <p><strong>Order ID:</strong> #{{ assignment.order.id }}</p>
+                            <p><strong>Customer:</strong> {{ assignment.order.user.username }}</p>
+                            <p><strong>Total Amount:</strong> ${{ assignment.order.total_amount }}</p>
+                            <p><strong>Order Status:</strong> {{ assignment.order.status }}</p>
+                        </div>
+                        <div>
+                            <p><strong>Order Date:</strong> {{ assignment.order.created_at|date:"M d, Y H:i" }}</p>
+                            <p class="subtle"><strong>Products</strong></p>
+                            <ul class="product-list">
+                                {% for product in assignment.order.products.all %}
+                                <li>{{ product.title }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Delivery Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="meta-grid">
+                        <div>
+                            <p><strong>Delivery Status:</strong> 
+                                <span class="badge {% if assignment.delivery_status == 'Delivered' %}bg-success{% elif assignment.delivery_status == 'Failed' %}bg-danger{% elif assignment.delivery_status == 'In Transit' %}bg-info{% else %}bg-warning{% endif %}">
+                                    {{ assignment.delivery_status }}
+                                </span>
+                            </p>
+                            <p><strong>Assigned At:</strong> {{ assignment.assigned_at|date:"M d, Y H:i" }}</p>
+                            <p><strong>Estimated Delivery:</strong> {{ assignment.estimated_delivery_time|date:"M d, Y H:i" }}</p>
+                        </div>
+                        <div>
+                            {% if assignment.actual_delivery_time %}
+                            <p><strong>Actual Delivery:</strong> {{ assignment.actual_delivery_time|date:"M d, Y H:i" }}</p>
+                            {% endif %}
+                            {% if assignment.delivery_notes %}
+                            <p><strong>Notes:</strong> {{ assignment.delivery_notes }}</p>
+                            {% endif %}
+                            {% if assignment.customer_rating %}
+                            <p><strong>Customer Rating:</strong> 
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= assignment.customer_rating %}
+                                        ⭐
+                                    {% endif %}
+                                {% endfor %}
+                            </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card mb-4 sidebar-card">
+                <div class="card-header">
+                    <h5 class="mb-0">Delivery Agent</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Name:</strong> {{ assignment.agent.name }}</p>
+                    <p><strong>Phone:</strong> {{ assignment.agent.phone_number }}</p>
+                    <p><strong>Email:</strong> {{ assignment.agent.email }}</p>
+                    <p><strong>Vehicle:</strong> {{ assignment.agent.assigned_vehicle|default:"Not assigned" }}</p>
+                    <p><strong>Status:</strong> 
+                        <span class="badge {% if assignment.agent.availability_status == 'Available' %}bg-success{% elif assignment.agent.availability_status == 'On Delivery' %}bg-warning{% else %}bg-secondary{% endif %}">
+                            {{ assignment.agent.availability_status }}
+                        </span>
+                    </p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Warehouse</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Name:</strong> {{ assignment.agent.base_warehouse.name }}</p>
+                    <p><strong>State:</strong> {{ assignment.agent.base_warehouse.state }}</p>
+                    <p><strong>Address:</strong> {{ assignment.agent.base_warehouse.address }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    
+</div>
+{% endblock %}

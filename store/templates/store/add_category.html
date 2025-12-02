@@ -1,0 +1,27 @@
+{% extends 'store/base.html' %}
+{% block title %}Add Category{% endblock %}
+{% block content %}
+<style>
+  .panel{max-width:520px;margin:20px auto;background:#fffdf7;border:1px solid #d0b793;border-radius:12px;padding:18px;box-shadow:0 4px 12px rgba(0,0,0,.05)}
+  h2{margin:0 0 12px;color:#3d2a20;font-family:'Georgia', serif}
+  label{display:block;margin-bottom:6px;color:#3d2a20;font-weight:700}
+  input[type="text"]{width:100%;padding:12px 14px;border:1px solid #d0b793;border-radius:8px;background:#fff}
+  .actions{margin-top:14px;display:flex;gap:10px}
+  .btn{border:1px solid #000;border-radius:8px;padding:10px 14px;background:#fff;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+  .btn.primary{background:#A1866F;color:#fff;border-color:#000}
+</style>
+<div class="panel">
+  <h2>Add Category</h2>
+  <form method="post">
+    {% csrf_token %}
+    <div>
+      <label for="id_name">Category Name</label>
+      {{ form.name }}
+    </div>
+    <div class="actions">
+      <a href="{% url 'home' %}" class="btn">Cancel</a>
+      <button type="submit" class="btn primary">Submit</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,170 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<style>
+  .trk-wrap{max-width:900px;margin:10px auto}
+  .trk-title{font-family:'Georgia',serif;color:#3d2a20;text-align:center;margin:6px 0 16px}
+  .card{background:#fffdf7;border:1px solid #d0b793;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.05);overflow:hidden}
+  .card-hd{padding:12px 14px;border-bottom:1px solid #e7dac8;font-weight:700;color:#3d2a20;background:#fff7e8}
+  .card-bd{padding:14px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:720px){.grid{grid-template-columns:1fr}}
+  .badge{padding:4px 8px;border-radius:999px;border:1px solid #d0b793;background:#fff7d1;font-weight:700;font-size:12px;color:#3d2a20}
+  .badge.success{background:#e7f6ea;border-color:#b7e1c0;color:#20643a}
+  .badge.info{background:#e6f1fb;border-color:#c9ddf5;color:#1f4e7a}
+  .badge.warn{background:#fff5e1;border-color:#f1d2a8;color:#7a4e1f}
+  .badge.danger{background:#fdecea;border-color:#f5c2c0;color:#7a1f1f}
+  .note{margin-top:10px;padding:12px;border:1px dashed #d0b793;border-radius:8px;background:#fffef9}
+  .btn{border:1px solid #000;border-radius:8px;padding:10px 14px;background:#fff;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;color:#000}
+  .btn.primary{background:#A1866F;color:#fff}
+  .btn.secondary{background:#fff}
+</style>
+
+<div class="trk-wrap">
+  <h2 class="trk-title">{{ title }}</h2>
+
+  <div class="card">
+    <div class="card-hd">Delivery Status</div>
+    <div class="card-bd">
+      <div class="grid">
+        <div>
+          <p><strong>Order ID:</strong> #{{ assignment.order.id }}</p>
+          <p><strong>Delivery Status:</strong>
+            <span class="badge {% if assignment.delivery_status == 'Delivered' %}success{% elif assignment.delivery_status == 'Failed' %}danger{% elif assignment.delivery_status == 'In Transit' %}info{% else %}warn{% endif %}">
+              {{ assignment.delivery_status }}
+            </span>
+          </p>
+          <p><strong>Assigned Date:</strong> {{ assignment.assigned_at|date:"M d, Y" }}</p>
+          <p><strong>Estimated Delivery:</strong> {{ assignment.estimated_delivery_time|date:"M d, Y" }}</p>
+        </div>
+        <div>
+          <p><strong>Delivery Agent:</strong> {{ assignment.agent.name }}</p>
+          <p><strong>Warehouse:</strong> {{ assignment.agent.base_warehouse.name }}</p>
+          <p><strong>Warehouse State:</strong> {{ assignment.agent.base_warehouse.state }}</p>
+          {% if assignment.actual_delivery_time %}
+            <p><strong>Actual Delivery:</strong> {{ assignment.actual_delivery_time|date:"M d, Y H:i" }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if assignment.delivery_notes %}
+        <div class="note">
+          <strong>Delivery Notes:</strong>
+          <p style="margin-top:6px">{{ assignment.delivery_notes }}</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Delivery Progress Timeline -->
+  <div class="card" style="margin-top:16px">
+    <div class="card-hd">Delivery Progress</div>
+    <div class="card-bd">
+      <div class="timeline">
+                        <div class="timeline-item {% if assignment.delivery_status == 'Assigned' or assignment.delivery_status == 'Picked Up' or assignment.delivery_status == 'In Transit' or assignment.delivery_status == 'Delivered' %}active{% endif %}">
+                            <div class="timeline-marker bg-success"></div>
+                            <div class="timeline-content">
+                                <h6>Order Assigned</h6>
+                                <p class="text-muted">{{ assignment.assigned_at|date:"M d, Y H:i" }}</p>
+                                <p>Your order has been assigned to delivery agent {{ assignment.agent.name }}.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item {% if assignment.delivery_status == 'Picked Up' or assignment.delivery_status == 'In Transit' or assignment.delivery_status == 'Delivered' %}active{% endif %}">
+                            <div class="timeline-marker {% if assignment.delivery_status == 'Picked Up' or assignment.delivery_status == 'In Transit' or assignment.delivery_status == 'Delivered' %}bg-success{% else %}bg-secondary{% endif %}"></div>
+                            <div class="timeline-content">
+                                <h6>Picked Up</h6>
+                                <p class="text-muted">Expected: {{ assignment.assigned_at|date:"M d, Y" }}</p>
+                                <p>Your order has been picked up from the warehouse and is on its way.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item {% if assignment.delivery_status == 'In Transit' or assignment.delivery_status == 'Delivered' %}active{% endif %}">
+                            <div class="timeline-marker {% if assignment.delivery_status == 'In Transit' or assignment.delivery_status == 'Delivered' %}bg-success{% else %}bg-secondary{% endif %}"></div>
+                            <div class="timeline-content">
+                                <h6>In Transit</h6>
+                                <p class="text-muted">Expected: {{ assignment.estimated_delivery_time|date:"M d, Y" }}</p>
+                                <p>Your order is currently in transit to your location.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item {% if assignment.delivery_status == 'Delivered' %}active{% endif %}">
+                            <div class="timeline-marker {% if assignment.delivery_status == 'Delivered' %}bg-success{% else %}bg-secondary{% endif %}"></div>
+                            <div class="timeline-content">
+                                <h6>Delivered</h6>
+                                <p class="text-muted">
+                                    {% if assignment.actual_delivery_time %}
+                                        {{ assignment.actual_delivery_time|date:"M d, Y H:i" }}
+                                    {% else %}
+                                        Expected: {{ assignment.estimated_delivery_time|date:"M d, Y" }}
+                                    {% endif %}
+                                </p>
+                                <p>Your order has been successfully delivered!</p>
+                            </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center; margin-top:16px">
+    <a href="{% url 'home' %}" class="btn primary">Back to Home</a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'delivery:my_deliveries' %}" class="btn" style="margin-left:8px">My Deliveries</a>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding: 20px 0;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 20px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #e9ecef;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 30px;
+    padding-left: 60px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: 11px;
+    top: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 3px #e9ecef;
+}
+
+.timeline-item.active .timeline-marker {
+    box-shadow: 0 0 0 3px #28a745;
+}
+
+.timeline-content h6 {
+    margin-bottom: 5px;
+    color: #495057;
+}
+
+.timeline-content p {
+    margin-bottom: 5px;
+}
+
+.timeline-content .text-muted {
+    font-size: 0.875rem;
+}
+</style>
+{% endblock %}

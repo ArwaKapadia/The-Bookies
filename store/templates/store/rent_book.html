@@ -1,0 +1,115 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+  .rent-form-container {
+    max-width: 600px;
+    margin: 60px auto;
+    background: #fef7e5; /* sepia beige background */
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    font-family: 'Georgia', serif;
+    border: 1px solid #e0d9c2;
+  }
+
+  .rent-form-container h2 {
+    text-align: center;
+    color: #4a3f35;
+    font-size: 26px;
+    margin-bottom: 25px;
+  }
+
+  .rent-form-container label {
+    font-weight: bold;
+    color: #5a4c3a;
+    display: block;
+    margin-bottom: 8px;
+    font-size: 16px;
+  }
+
+  .rent-form-container input[type="date"],
+  .rent-form-container .form-control {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid #c4b89d;
+    font-size: 16px;
+    background-color: #fffdf6;
+    font-family: 'Georgia', serif;
+  }
+
+  .rent-form-container button {
+    margin-top: 25px;
+    width: 100%;
+    background-color: #5a4c3a;
+    color: white;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  .rent-form-container button:hover {
+    background-color: #3f352a;
+  }
+
+  .back-link {
+    display: block;
+    text-align: center;
+    margin-top: 30px;
+    font-size: 15px;
+    color: #5a4c3a;
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+  }
+</style>
+
+<div class="rent-form-container">
+  <h2>Rent "{{ product.title }}"</h2>
+
+  <form method="post">
+    {% csrf_token %}
+    
+    {% if form.return_date %}
+      <label for="{{ form.return_date.id_for_label }}">Select return date:</label>
+      {{ form.return_date }}
+    {% else %}
+      <label for="id_return_date">Select return date:</label>
+      <input type="date" name="return_date" id="id_return_date" class="form-control" required>
+    {% endif %}
+
+    <button type="submit">Proceed to Payment</button>
+
+    {% if user.is_authenticated and user.profile.user_type == "CUSTOMER" %}
+      {% if active_membership %}
+        {% with plan_key=active_membership.plan.key|lower %}
+          {% if plan_key == 'premium' or plan_key == 'elite' %}
+            <div style="margin-top:10px; text-align:center; color:#5a4c3a; font-size:14px;">
+              {% if plan_key == 'premium' %}
+                Free rentals left this year: <strong>{{ free_rentals_remaining|default:0 }}</strong> / {{ free_rentals_cap|default:3 }}
+              {% else %}
+                Free rentals left this quarter: <strong>{{ free_rentals_remaining|default:0 }}</strong> / {{ free_rentals_cap|default:1 }}
+              {% endif %}
+            </div>
+            {% if free_rentals_remaining and free_rentals_remaining|add:0 > 0 %}
+              <button type="submit" name="use_free" value="1" style="margin-top:8px; background-color:#7f5a43;">Use Free Rental</button>
+            {% else %}
+              <button type="button" disabled style="margin-top:8px; background-color:#bbb; cursor:not-allowed;" title="Free rental limit reached for this {{ free_rentals_period_label|default:'period' }}">Use Free Rental</button>
+            {% endif %}
+          {% endif %}
+        {% endwith %}
+      {% endif %}
+    {% endif %}
+  </form>
+
+  <a href="{% url 'product_detail' product.id %}" class="back-link">← Go back to book</a>
+</div>
+{% endblock %}

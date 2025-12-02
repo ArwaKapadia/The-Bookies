@@ -1,0 +1,65 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<style>
+  .dlv-wrap{max-width:1100px;margin:10px auto}
+  .dlv-title{font-family:'Georgia',serif;color:#3d2a20;margin:6px 0 16px}
+  .dlv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+  .dlv-card{background:#fffdf7;border:1px solid #d0b793;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.05);display:flex;flex-direction:column}
+  .dlv-card-hd{padding:12px 14px;border-bottom:1px solid #e7dac8;font-weight:700;color:#3d2a20}
+  .dlv-card-bd{padding:12px 14px;color:#443}
+  .dlv-card-ft{padding:12px 14px;border-top:1px solid #e7dac8;display:flex;gap:8px}
+  .badge{padding:4px 8px;border-radius:999px;border:1px solid #d0b793;background:#fff7d1;font-weight:700;font-size:12px;color:#3d2a20}
+  .badge.success{background:#e7f6ea;border-color:#b7e1c0;color:#20643a}
+  .badge.info{background:#e6f1fb;border-color:#c9ddf5;color:#1f4e7a}
+  .badge.warn{background:#fff5e1;border-color:#f1d2a8;color:#7a4e1f}
+  .badge.danger{background:#fdecea;border-color:#f5c2c0;color:#7a1f1f}
+  .btn{border:1px solid #000;border-radius:8px;padding:8px 12px;background:#fff;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;color:#000}
+  .btn.primary{background:#A1866F;color:#fff}
+  .btn.secondary{background:#fff}
+  .empty{background:#fffdf7;border:1px dashed #d0b793;border-radius:12px;padding:16px}
+</style>
+
+<div class="dlv-wrap">
+  <h2 class="dlv-title">{{ title }}</h2>
+
+  {% if assignments %}
+  <div class="dlv-grid">
+    {% for assignment in assignments %}
+      <div class="dlv-card">
+        <div class="dlv-card-hd">Order #{{ assignment.order.id }}</div>
+        <div class="dlv-card-bd">
+          <p><strong>Status:</strong>
+            <span class="badge {% if assignment.delivery_status == 'Delivered' %}success{% elif assignment.delivery_status == 'Failed' %}danger{% elif assignment.delivery_status == 'In Transit' %}info{% else %}warn{% endif %}">
+              {{ assignment.delivery_status }}
+            </span>
+          </p>
+          <p>
+            <strong>Agent:</strong> {{ assignment.agent.name }}<br>
+            <strong>Warehouse:</strong> {{ assignment.agent.base_warehouse.name }}<br>
+            <strong>Assigned:</strong> {{ assignment.assigned_at|date:"M d, Y" }}<br>
+            <strong>ETA:</strong> {{ assignment.estimated_delivery_time|date:"M d, Y" }}
+          </p>
+          {% if assignment.delivery_notes %}
+            <p><strong>Notes:</strong> {{ assignment.delivery_notes }}</p>
+          {% endif %}
+        </div>
+        <div class="dlv-card-ft">
+          <a href="{% url 'delivery:track_delivery' assignment.id %}" class="btn primary">Track Delivery</a>
+          <a href="{% url 'delivery:assignment_detail' assignment.id %}" class="btn secondary">View Details</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  {% else %}
+    <div class="empty">
+      <h3 style="margin-top:0;color:#3d2a20">No Deliveries Found</h3>
+      <p>You haven't got any deliveries yet. Once your order is processed, it will appear here.</p>
+      <a href="{% url 'home' %}" class="btn">Continue Shopping</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

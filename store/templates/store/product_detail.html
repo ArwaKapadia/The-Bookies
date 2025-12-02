@@ -1,0 +1,265 @@
+{% extends 'store/base.html' %}
+{% load static %}
+{% block title %}{{ product.title }} – Details{% endblock %}
+{% block content %}
+    <style>
+        body {
+            background-color: #FDF5E6;
+            color: black;
+            font-family: 'Georgia', serif;
+        }
+        .navbar {
+            background-color: #A1866F;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .nav-btn {
+            background-color: transparent;
+            color: black;
+            padding: 8px 16px;
+            border: 1.5px solid black;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .nav-btn:hover {
+            background-color: #7f5a43;
+            color: white;
+        }
+        .product-container {
+            text-align: center;
+            max-width: 1000px;
+            margin: 24px auto 40px auto;
+            position: relative;
+            background: #ffffff;
+            padding: 24px 28px;
+            border-radius: 14px;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.06);
+            border: 1px solid rgba(0,0,0,0.06);
+        }
+        .product-container h1 { margin-bottom: 6px; }
+        .product-container p { margin: 4px 0 10px 0; }
+        img { max-width: 300px; margin-bottom: 10px; }
+        .wishlist-heart {
+            position: absolute;
+            top: 10px;
+            right: 30px;
+            font-size: 30px;
+            color: #bbb;
+            cursor: pointer;
+        }
+        .wishlist-heart.active { color: red; }
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-top: 28px;
+            gap: 20px;
+            font-weight: bold;
+        }
+        .tab {
+            cursor: pointer;
+            padding: 10px;
+            border-bottom: 2px solid transparent;
+        }
+        .tab.active { border-bottom: 2px solid black; }
+        .tab-content {
+            margin-top: 18px;
+            display: none;
+            text-align: left;
+        }
+        .tab-content.active { display: block; }
+        .review-box, .note-box {
+            background-color: #f0e6d6;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-left: 5px solid #a1866f;
+        }
+        .star-select { text-align: left; margin-top: 10px; }
+        .star-select input { display: none; }
+        .star-select label {
+            font-size: 30px;
+            color: #ccc;
+            cursor: pointer;
+            display: inline-block;
+        }
+        .star-select input:checked ~ label,
+        .star-select label:hover,
+        .star-select label:hover ~ label {
+            color: gold;
+        }
+        .button-container {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 28px;
+            flex-wrap: wrap;
+        }
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            font-family: Georgia;
+            margin-top: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .star-rating {
+            font-size: 24px;
+            color: gold;
+            margin-bottom: 5px;
+        }
+    </style>
+
+{% if user.is_authenticated and user.profile.user_type == "ADMIN" %}
+  <!-- Admin quick actions (only visible to admins) -->
+  <div style="max-width:1100px;margin:12px auto 0 auto;display:flex;justify-content:flex-end;align-items:center;padding:0 10px">
+      <a href="{% url 'edit_product' product.id %}"><button class="nav-btn">Edit ✏️</button></a>
+      <a href="{% url 'delete_product' product.id %}" onclick="return confirm('Are you sure?');"><button class="nav-btn">Delete 🗑️</button></a>
+  </div>
+{% endif %}
+
+<div class="product-container">
+    <h1>{{ product.title }}</h1>
+
+    {% if product.author %}
+        <p><strong>Author:</strong> {{ product.author }}</p>
+    {% endif %}
+
+    {% if product.preview_image %}
+        <img src="{{ product.preview_image.url }}" alt="Product Image">
+    {% endif %}
+
+    <!-- ❤️ Wishlist Button -->
+    {% if user.is_authenticated and user.profile.user_type == "CUSTOMER" %}
+    <form method="post" action="{% url 'toggle_wishlist' product.id %}">
+        {% csrf_token %}
+        <button type="submit" style="border: none; background: none;" title="Add to Wishlist">
+            {% if in_wishlist %}
+                <span class="wishlist-heart active">❤</span>
+            {% else %}
+                <span class="wishlist-heart">♡</span>
+            {% endif %}
+        </button>
+    </form>
+    {% endif %}
+
+    <!-- ⭐ Star Rating Display -->
+    <div class="star-rating">
+        {% if reviews %}
+            {% with total=0 %}
+                {% for review in reviews %}
+                    {% with total=total|add:review.rating %}{% endwith %}
+                {% endfor %}
+                {% widthratio total reviews|length 1 as avg %}
+                {% for i in "12345"|make_list %}
+                    {% if forloop.counter <= avg|floatformat:0 %}
+                        ★
+                    {% else %}
+                        ☆
+                    {% endif %}
+                {% endfor %}
+            {% endwith %}
+        {% else %}
+            No rating yet.
+        {% endif %}
+    </div>
+
+    <!-- 🔁 Tabs -->
+    <div class="tabs">
+        <div class="tab active" onclick="showTab('desc')">Description</div>
+        <div class="tab" onclick="showTab('notes')">Notes</div>
+        <div class="tab" onclick="showTab('review')">Review</div>
+    </div>
+
+    <!-- 📃 Description Tab -->
+    <div class="tab-content active" id="desc">
+        <p><strong>Description:</strong> {{ product.description }}</p>
+        <p><strong>Price:</strong> ₹{{ product.price }}</p>
+    </div>
+
+    <!-- 📝 Notes Tab -->
+    <div class="tab-content" id="notes">
+        {% if notes %}
+            {% for note in notes %}
+                <div class="note-box">
+                    <strong>{{ note.user.username }}:</strong> {{ note.note }}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p><em>No notes available.</em></p>
+        {% endif %}
+
+        {% if user.is_authenticated %}
+            <form method="post">
+                {% csrf_token %}
+                {{ note_form.note }}
+                <button type="submit" name="submit_note" class="nav-btn">Submit Note</button>
+            </form>
+        {% else %}
+            <p><a href="{% url 'login' %}">Login</a> to add a note.</p>
+        {% endif %}
+    </div>
+
+    <!-- ✨ Review Tab -->
+    <div class="tab-content" id="review">
+        {% if reviews %}
+            {% for review in reviews %}
+                <div class="review-box">
+                    <strong>{{ review.user.username }}:</strong><br>
+                    {% for i in "12345"|make_list %}
+                        {% if forloop.counter <= review.rating %}
+                            ★
+                        {% else %}
+                            ☆
+                        {% endif %}
+                    {% endfor %}
+                    {% if review.comment %}
+                        <p>{{ review.comment }}</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p><em>No reviews yet.</em></p>
+        {% endif %}
+
+        {% if user.is_authenticated %}
+            {% if not has_reviewed %}
+            <form method="post">
+                {% csrf_token %}
+                <div class="star-select">
+                    {% for i in "54321" %}
+                        <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}">
+                        <label for="star{{ i }}">★</label>
+                    {% endfor %}
+                </div>
+                {{ review_form.comment }}
+                <button type="submit" name="submit_review" class="nav-btn">Submit Review</button>
+            </form>
+            {% else %}
+                <p><em>You have already reviewed this book.</em></p>
+            {% endif %}
+        {% else %}
+            <p><a href="{% url 'login' %}">Login</a> to write a review.</p>
+        {% endif %}
+    </div>
+
+    <!-- 📦 Action Buttons -->
+    <div class="button-container">
+        {% if user.is_authenticated and user.profile.user_type == "CUSTOMER" %}
+            <a href="{% url 'add_to_cart' product.id %}"><button class="nav-btn">Add to Cart</button></a>
+        {% endif %}
+        <a href="{% url 'home' %}"><button class="nav-btn">⬅ Back</button></a>
+    </div>
+<!-- ✅ Tabs JavaScript -->
+<script>
+function showTab(tabId) {
+    const tabs = document.querySelectorAll('.tab');
+    const contents = document.querySelectorAll('.tab-content');
+    tabs.forEach(t => t.classList.remove('active'));
+    contents.forEach(c => c.classList.remove('active'));
+    document.querySelector(`[onclick*="${tabId}"]`).classList.add('active');
+    document.getElementById(tabId).classList.add('active');
+}
+</script>
+
+{% endblock %}

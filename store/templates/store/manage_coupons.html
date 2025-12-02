@@ -1,0 +1,64 @@
+{% extends 'store/base.html' %}
+{% block title %}Manage Coupons{% endblock %}
+{% block content %}
+<style>
+  /* 4 cards per row with comfortable gap and rounded corners */
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .card{background:#fffdf7;border:1px solid #d0b793;border-radius:12px;padding:20px 18px;box-shadow:0 6px 16px rgba(0,0,0,.06);min-height:160px;transition:box-shadow .2s ease, transform .2s ease;display:flex;flex-direction:column}
+  .card:hover{box-shadow:0 10px 22px rgba(0,0,0,.08);transform:translateY(-2px)}
+  .code{font-weight:800;color:#3d2a20;font-family:'Georgia', serif;font-size:20px}
+  .meta{color:#3d2a20;font-size:14px;margin-top:8px;line-height:1.5}
+  .row{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+  .badge{padding:5px 10px;border-radius:999px;border:1px solid #d0b793;background:#fff7d1;font-weight:700;font-size:12px;color:#3d2a20}
+  .btn{border:1px solid #000;border-radius:8px;padding:8px 12px;background:#fff;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;color:#000;min-height:36px}
+  .btn:hover{background:#f3e9df}
+  .btn.danger{background:#c0392b;color:#fff;border-color:#962d22}
+  .btn.success{background:#28a745;color:#fff;border-color:#1e7e34}
+  .btns{display:flex;gap:8px;align-items:center}
+  .toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  @media (max-width: 1100px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width: 600px){.grid{grid-template-columns:1fr}}
+</style>
+<div class="toolbar">
+  <h2 style="margin:0;color:#3d2a20;font-family:'Georgia', serif">Manage Coupons</h2>
+  <a class="btn" href="{% url 'add_coupon' %}">Add Coupon</a>
+</div>
+{% if messages %}
+  {% for message in messages %}<div class="alert">{{ message }}</div>{% endfor %}
+{% endif %}
+<div class="grid">
+  {% for c in coupons %}
+  <div class="card">
+    <div class="code">{{ c.code }}</div>
+    <div class="meta">
+      {% if c.code|upper == 'READMORE25' %}
+        25% off when you buy 3 or more books.
+      {% elif c.code|upper == 'FIRSTPAGE15' %}
+        15% off for first-time buyers only.
+      {% elif c.code|upper == 'BIRTHDAYBOOK' %}
+        20% off during your birthday month (matches profile birth month).
+      {% elif c.code|upper == 'BIOGRAPHY25' %}
+        25% off when your cart includes at least one Biography book.
+      {% else %}
+        {{ c.get_type_display }} — {{ c.value }}% off.
+      {% endif %}
+      {% if c.expires_at %}<br/>Valid until: {{ c.expires_at|date:"Y-m-d H:i" }}{% endif %}
+    </div>
+    <div class="row">
+      <span class="badge">{% if c.active %}Active{% else %}Inactive{% endif %}</span>
+      <div class="btns">
+        <a class="btn success" href="{% url 'edit_coupon' c.id %}">Edit</a>
+        <form method="post" onsubmit="return confirm('Delete coupon {{ c.code }}?')">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="delete" />
+          <input type="hidden" name="coupon_id" value="{{ c.id }}" />
+          <button class="btn danger" type="submit">Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+    <p>No coupons yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

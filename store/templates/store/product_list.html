@@ -1,0 +1,91 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Home – Crossword{% endblock %}
+
+{% block content %}
+<h1>📚 Welcome to Crossword</h1>
+<h2>Digital Products</h2>
+
+<style>
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 20px;
+    }
+
+    .product-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border: 1px solid #ccc;
+        padding: 15px;
+        text-align: center;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        height: 100%;
+        min-height: 430px; /* Ensures same card height */
+    }
+
+    .product-card img {
+        max-width: 100px;
+        height: auto;
+        margin-bottom: 10px;
+        align-self: center;
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 10px 16px;
+        font-size: 15px;
+        margin: 5px 5px 0 5px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    .btn-group {
+        margin-top: auto;
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .btn-view {
+        background-color: green;
+        color: white;
+    }
+
+    .btn-cart {
+        background-color: #28a745;
+        color: white;
+    }
+</style>
+
+<div class="product-grid">
+    {% for product in products %}
+        {% if product.id %}
+        <div class="product-card">
+            <div>
+                <h3>{{ product.title }}</h3>
+                {% if product.preview_image %}
+                    <img src="{{ product.preview_image.url }}" alt="Preview">
+                {% endif %}
+                <p><strong>Author:</strong> {{ product.author }}</p>
+                <p><strong>₹{{ product.price }}</strong></p>
+            </div>
+
+            <div class="btn-group">
+                <a href="{% url 'product_detail' product.id %}">
+                    <button class="btn btn-view">View Details</button>
+                </a>
+                <a href="{% url 'add_to_cart' product.id %}">
+                    <button class="btn btn-cart">Add to Cart</button>
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    {% empty %}
+        <p>No products available.</p>
+    {% endfor %}
+</div>
+{% endblock %}

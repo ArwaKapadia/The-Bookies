@@ -1,0 +1,124 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">{{ title }}</h1>
+    
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Agent</th>
+                    <th>Warehouse</th>
+                    <th>Status</th>
+                    <th>Assigned</th>
+                    <th>Estimated Delivery</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for assignment in assignments %}
+                <tr>
+                    <td>#{{ assignment.order.id }}</td>
+                    <td>{{ assignment.order.user.username }}</td>
+                    <td>{{ assignment.agent.name }}</td>
+                    <td>{{ assignment.agent.base_warehouse.name }}</td>
+                    <td>
+                        <span class="badge {% if assignment.delivery_status == 'Delivered' %}bg-success{% elif assignment.delivery_status == 'Failed' %}bg-danger{% elif assignment.delivery_status == 'In Transit' %}bg-info{% else %}bg-warning{% endif %}">
+                            {{ assignment.delivery_status }}
+                        </span>
+                    </td>
+                    <td>{{ assignment.assigned_at|date:"M d, Y H:i" }}</td>
+                    <td>{{ assignment.estimated_delivery_time|date:"M d, Y H:i" }}</td>
+                    <td>
+                        <a href="{% url 'delivery:assignment_detail' assignment.id %}" class="btn btn-sm btn-primary">View</a>
+                        <button class="btn btn-sm btn-warning update-status-btn" data-assignment-id="{{ assignment.id }}">Update Status</button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center">No delivery assignments found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Status Update Modal -->
+<div class="modal fade" id="statusUpdateModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Update Delivery Status</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="statusUpdateForm">
+                    <div class="mb-3">
+                        <label for="newStatus" class="form-label">New Status</label>
+                        <select class="form-select" id="newStatus" required>
+                            <option value="">Select Status</option>
+                            <option value="Assigned">Assigned</option>
+                            <option value="Picked Up">Picked Up</option>
+                            <option value="In Transit">In Transit</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Failed">Failed</option>
+                            <option value="Returned">Returned</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveStatusBtn">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentAssignmentId = null;
+
+document.querySelectorAll('.update-status-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        currentAssignmentId = this.dataset.assignmentId;
+        $('#statusUpdateModal').modal('show');
+    });
+});
+
+document.getElementById('saveStatusBtn').addEventListener('click', function() {
+    const newStatus = document.getElementById('newStatus').value;
+    if (!newStatus) {
+        alert('Please select a status');
+        return;
+    }
+    
+    fetch(`/delivery/assignment/${currentAssignmentId}/update-status/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: JSON.stringify({ status: newStatus })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while updating the status');
+    });
+});
+</script>
+{% endblock %}

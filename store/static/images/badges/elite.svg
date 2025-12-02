@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity="0.3"/>
+    </filter>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFD76A"/>
+      <stop offset="50%" stop-color="#F1C40F"/>
+      <stop offset="100%" stop-color="#D4AC0D"/>
+    </linearGradient>
+    <linearGradient id="purple" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5E2A84"/>
+      <stop offset="100%" stop-color="#3B1465"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Shield shape with deep purple background and gold rim -->
+  <g filter="url(#shadow)">
+    <path d="M60 12c14 10 28 12 36 14v32c0 24-18 38-36 50-18-12-36-26-36-50V26c8-2 22-4 36-14z" fill="url(#purple)"/>
+    <path d="M60 16c12 9 25 11 32 13v29c0 21-16 34-32 45-16-11-32-24-32-45V29c7-2 20-4 32-13z" fill="none" stroke="url(#gold)" stroke-width="4"/>
+  </g>
+
+  <!-- Gold crown with laurel leaves -->
+  <g transform="translate(0,-2)">
+    <!-- Crown -->
+    <path d="M38 64h44l-4-18-10 8-8-12-8 12-10-8 4 18z" fill="url(#gold)"/>
+    <rect x="38" y="64" width="44" height="6" rx="3" fill="#C79A0A"/>
+    <circle cx="46" cy="50" r="3" fill="#FFEFAE"/>
+    <circle cx="60" cy="46" r="3" fill="#FFEFAE"/>
+    <circle cx="74" cy="50" r="3" fill="#FFEFAE"/>
+    <!-- Laurels -->
+    <g fill="none" stroke="url(#gold)" stroke-width="2" stroke-linecap="round">
+      <path d="M30 70c6-8 12-10 18-10"/>
+      <path d="M90 70c-6-8-12-10-18-10"/>
+      <path d="M34 74c4-6 8-7 12-7"/>
+      <path d="M86 74c-4-6-8-7-12-7"/>
+    </g>
+  </g>
+
+  <!-- Label -->
+  <text x="50%" y="94" text-anchor="middle" font-family="Georgia, serif" font-size="12" fill="#F1C40F" font-weight="800">Elite Member</text>
+</svg>

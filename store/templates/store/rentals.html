@@ -1,0 +1,144 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #f6f7fb;
+    margin: 0;
+    padding: 20px;
+  }
+
+  .rentals-container {
+    max-width: 1100px;
+    margin: auto;
+  }
+
+  .rentals-title {
+    font-size: 36px;
+    font-weight: bold;
+    color: #2c3e50;
+    margin-bottom: 30px;
+    text-align: center;
+  }
+
+  .rental-card {
+    display: flex;
+    align-items: center;
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    padding: 15px 20px;
+    margin-bottom: 20px;
+    transition: 0.3s;
+  }
+
+  .rental-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.08);
+  }
+
+  .rental-img {
+    width: 100px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-right: 25px;
+  }
+
+  .rental-details {
+    flex: 1;
+  }
+
+  .rental-title {
+    font-size: 20px;
+    font-weight: bold;
+    color: #34495e;
+    margin-bottom: 8px;
+  }
+
+  .rental-dates {
+    font-size: 14px;
+    color: #7f8c8d;
+  }
+
+  .rental-status {
+    font-size: 14px;
+    font-weight: bold;
+    margin-top: 8px;
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+
+  .returned {
+    background-color: #dff0d8;
+    color: #2e7d32;
+  }
+
+  .rented {
+    background-color: #ffe8cc;
+    color: #e67e22;
+  }
+
+  .return-btn {
+    background-color: #e74c3c;
+    color: white;
+    padding: 8px 14px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 14px;
+    margin-left: auto;
+    transition: 0.2s ease;
+  }
+
+  .return-btn:hover {
+    background-color: #c0392b;
+  }
+
+  .no-rentals {
+    text-align: center;
+    font-size: 18px;
+    color: #888;
+    padding-top: 50px;
+  }
+</style>
+
+<div class="rentals-container">
+  <div class="rentals-title"> My Rentals </div>
+
+  {% if rentals %}
+    {% for rental in rentals %}
+      <div class="rental-card">
+        {% if rental.book.preview_image %}
+          <img src="{{ rental.book.preview_image.url }}" class="rental-img" alt="{{ rental.book.title }}">
+        {% else %}
+          <img src="{% static 'store/default_book.png' %}" class="rental-img" alt="No Image">
+        {% endif %}
+
+        <div class="rental-details">
+          <div class="rental-title">{{ rental.book.title }}</div>
+          <div class="rental-dates">
+            Issued: {{ rental.issue_date }} | Return by: {{ rental.return_date }}
+          </div>
+          {% if rental.returned %}
+            <div class="rental-status returned">✅ Returned</div>
+          {% else %}
+            <div class="rental-status rented">📦 Rented</div>
+          {% endif %}
+        </div>
+
+        {% if not rental.returned %}
+          <a href="{% url 'return_book' rental.id %}" class="return-btn">Return Book</a>
+        {% endif %}
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="no-rentals">
+      You haven't rented any books yet. Go explore and rent one! 📖
+    </div>
+  {% endif %}
+</div>
+
+{% endblock %}

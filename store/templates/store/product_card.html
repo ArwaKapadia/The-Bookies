@@ -1,0 +1,43 @@
+{% if product.id %}
+<div style="display: flex; flex-direction: column; justify-content: space-between; background-color: #DDD6B8; padding: 10px; border: 1px solid #ccc; text-align: center; height: 100%; min-height: 350px;">
+    
+    {% if product.preview_image %}
+        <div style="text-align: center; margin-bottom: 10px;">
+            <img src="{{ product.preview_image.url }}" width="150" alt="Preview">
+        </div>
+    {% endif %}
+
+    <div style="flex-grow: 1;">
+        <h3 style="color: black;">{{ product.title }}</h3>
+        
+        {% if product.author %}
+            <p style="color: black;"><strong>Author:</strong> {{ product.author }}</p>
+        {% endif %}
+        
+        <p style="color: black; font-weight: bold;">₹{{ product.price }}</p>
+    </div>
+
+    <div style="margin-top: auto;">
+        <!-- View Details Button -->
+        <a href="{% url 'product_detail' product.id %}">
+            <button style="margin-bottom: 8px; width: 100%; background-color: #967969; color: white; padding: 8px 16px; border: 1px solid black; border-radius: 4px; font-size: 14px;">
+                View Details
+            </button>
+        </a>
+
+        {% if user.is_authenticated and user.profile.user_type == "CUSTOMER" %}
+            <!-- Customer Buttons -->
+            <a href="{% url 'add_to_cart' product.id %}">
+                <button style="margin-bottom: 8px; width: 100%; background-color: #967969; color: white; padding: 8px 16px; border: 1px solid black; border-radius: 4px; font-size: 14px;">
+                    Add to Cart 🛒
+                </button>
+            </a>
+            <a href="{% url 'rent_book' product.id %}">
+                <button style="width: 100%; background-color: #6c5b4c; color: white; padding: 8px 16px; border: 1px solid black; border-radius: 4px; font-size: 14px;">
+                    Rent Book
+                </button>
+            </a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}

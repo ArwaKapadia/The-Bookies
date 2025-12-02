@@ -1,0 +1,112 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Payment Cancelled - Bookies</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f5eee6;
+            color: #3e2723;
+        }
+
+        .navbar {
+            background-color: #d7ccc8;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-btn {
+            background-color: transparent;
+            border: 1px solid #5d4037;
+            color: #5d4037;
+            padding: 8px 15px;
+            margin: 0 5px;
+            border-radius: 20px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .nav-btn:hover {
+            background-color: #5d4037;
+            color: #fff8f0;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 100px auto;
+            background-color: #fff8f0;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #b71c1c;
+            margin-bottom: 20px;
+        }
+
+        p {
+            font-size: 18px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 100px;
+            padding: 20px;
+            font-size: 14px;
+            color: #795548;
+            background-color: #f0e6dc;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ✅ NAVBAR -->
+    <div class="navbar">
+        <div style="display: flex; align-items: center;">
+            <img src="{% static 'images/logo.png' %}" alt="Logo" style="height: 65px; margin-right: 10px; border-radius: 50%;">
+            <a href="{% url 'home' %}" style="text-decoration: none; font-size: 20px; font-weight: bold; color: black;">
+                The Bookies
+            </a>
+        </div>
+
+        <div>
+            {% if user.is_authenticated %}
+                <a href="{% url 'contact' %}"><button class="nav-btn">Contact Us</button></a>
+                <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="nav-btn">Logout</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}"><button class="nav-btn">Login</button></a>
+                <a href="{% url 'signup' %}"><button class="nav-btn">Sign Up</button></a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ✅ PAYMENT CANCEL CONTAINER -->
+    <div class="container">
+        <h2>Payment Cancelled</h2>
+        <p>Oops! Your transaction was not completed.</p>
+        <p>You can go back to try again or choose a different payment method.</p>
+        <br>
+        <a href="{% url 'home' %}">
+            <button class="nav-btn">Return to Home</button>
+        </a>
+    </div>
+
+    <footer>
+        &copy; 2025 The Bookies. All rights reserved.
+    </footer>
+
+</body>
+</html>

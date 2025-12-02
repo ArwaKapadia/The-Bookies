@@ -1,0 +1,213 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Home – The Bookies{% endblock %}
+
+{% block content %}
+
+<!-- 📚 Welcome + Search Bar + Category Filter -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h1 style="margin: 0; color: black;">Grab your Book with some Cookies!</h1>
+
+    <div style="display: flex; align-items: center; gap: 10px;">
+
+        <!-- 🔍 Search Bar -->
+        <form method="GET" action="{% url 'search_book' %}" style="display: flex; gap: 5px;">
+            <input type="text" name="query" placeholder="Search book..." required 
+                   style="padding: 6px 10px; border: 1px solid black; border-radius: 4px;">
+            <button type="submit" 
+                    style="padding: 6px 14px; border: 1px solid black; background-color: #A1866F; color: white; border-radius: 4px;">
+                Search
+            </button>
+        </form>
+
+        <!-- 🗂️ Category Dropdown -->
+        <form method="GET" action="{% url 'home' %}">
+            <select name="category" onchange="this.form.submit()" style="padding: 6px 10px; border-radius: 4px; border: 1px solid black;">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if selected_category == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </form>
+
+        <!-- 📊 Sort Dropdown -->
+        <form method="GET" action="{% url 'home' %}">
+            {% if request.GET.category %}
+                <input type="hidden" name="category" value="{{ request.GET.category }}">
+            {% endif %}
+            {% if request.GET.query %}
+                <input type="hidden" name="query" value="{{ request.GET.query }}">
+            {% endif %}
+            <select name="sort" onchange="this.form.submit()" style="padding: 6px 10px; border-radius: 4px; border: 1px solid black;">
+                <option value="title_asc" {% if current_sort == 'title_asc' %}selected{% endif %}>A-Z</option>
+                <option value="title_desc" {% if current_sort == 'title_desc' %}selected{% endif %}>Z-A</option>
+                <option value="price_asc" {% if current_sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                <option value="price_desc" {% if current_sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                <option value="popular" {% if current_sort == 'popular' %}selected{% endif %}>Most Popular</option>
+                <option value="rating" {% if current_sort == 'rating' %}selected{% endif %}>Highest Rated</option>
+            </select>
+        </form>
+
+        <!-- ❌ Removed Add Product button -->
+    </div>
+</div>
+
+{% if not_found %}
+    <p style="color: red; margin-top: 10px;">{{ not_found }}</p>
+{% endif %}
+
+<!-- ✅ Flash Messages -->
+{% if messages %}
+    <ul style="list-style: none; padding: 0;">
+        {% for message in messages %}
+            <li style="background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; padding: 10px; margin-bottom: 10px;">
+                {{ message }}
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+<!-- 🧱 PRODUCT GRID - First 5 -->
+<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px;">
+    {% for product in products|slice:":5" %}
+        {% include 'store/product_card.html' %}
+    {% endfor %}
+</div>
+
+<!-- 🚚 Features Icons Section -->
+<div style="display: flex; justify-content: space-around; margin: 40px 0; text-align: center;">
+    <div>
+        <img src="{% static 'images/delivery.png' %}" alt="Express Delivery" style="height: 40px;">
+        <p>4–5 Days Express Delivery</p>
+    </div>
+    <div>
+        <img src="{% static 'images/authentic.png' %}" alt="Authentic Products" style="height: 40px;">
+        <p>100% Authentic Products</p>
+    </div>
+    <div>
+        <img src="{% static 'images/readers.png' %}" alt="Happy Readers" style="height: 40px;">
+        <p>1 Lakh+ Happy Readers</p>
+    </div>
+    <div>
+        <img src="{% static 'images/curated.png' %}" alt="Expertly Curated" style="height: 40px;">
+        <p>Expertly Curated</p>
+    </div>
+    <div>
+        <img src="{% static 'images/support.png' %}" alt="Support" style="height: 40px;">
+        <p>Easy Return & Prompt Support</p>
+    </div>
+</div>
+
+<!-- 🧱 PRODUCT GRID - Remaining -->
+<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px;">
+    {% for product in products|slice:"5:" %}
+        {% include 'store/product_card.html' %}
+    {% empty %}
+        <p>No products available.</p>
+    {% endfor %}
+</div>
+
+<!-- ✅ Footer (Homepage only) -->
+<style>
+  .footer {
+    margin-top: 50px;
+    padding: 40px 20px;
+    background: #f7f3ef;
+    border-top: 1px solid #ddd;
+  }
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.8fr 1fr 1fr 1fr 1fr;
+    gap: 30px;
+  }
+  .footer h3 {
+    font-size: 18px;
+    margin-bottom: 16px;
+  }
+  .footer-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .footer-tagline {
+    color: #333;
+  }
+  .footer-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: transparent;
+    color: #000;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 6px 0;
+    font-family: 'Georgia', serif;
+    border: none;
+    text-decoration: none;
+  }
+  .footer-btn:hover { background: #965A3E; color: #fff; text-decoration: none; }
+  .footer-col { display: flex; flex-direction: column; }
+  @media (max-width: 960px) {
+    .footer-inner { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 600px) {
+    .footer-inner { grid-template-columns: 1fr; }
+  }
+  .footer-note { margin-top: 18px; font-size: 14px; color: #555; }
+  .footer-title { font-weight: 700; font-size: 22px; }
+  .footer-subtitle { font-size: 14px; color: #666; }
+  .footer-sep { height: 1px; background: #e0d6cd; margin: 18px 0; border: none; }
+</style>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="footer-title">The Bookies</div>
+      <div class="footer-tagline">Grab your Book with some Cookies!</div>
+      <div>
+        <a class="footer-btn" href="https://mail.google.com/mail/?view=cm&fs=1&to=estore@bookies.in" target="_blank" rel="noopener noreferrer">
+          <i class="fa-solid fa-envelope"></i> estore@bookies.in
+        </a>
+      </div>
+      <div>
+        <a class="footer-btn" href="https://wa.me/918369015561" target="_blank" rel="noopener noreferrer">
+          <i class="fa-brands fa-whatsapp"></i> +91 8369015561
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h3>Category</h3>
+      <a class="footer-btn" href="{% url 'home' %}?category=Fantasy">Fantasy</a>
+      <a class="footer-btn" href="{% url 'home' %}?category=Horror">Horror</a>
+      <a class="footer-btn" href="{% url 'home' %}?category=Thriller Mystery Crime">Thriller Mystery Crime</a>
+      <a class="footer-btn" href="{% url 'home' %}?category=Romance">Romance</a>
+      <a class="footer-btn" href="{% url 'home' %}?category=Biography">Biography</a>
+    </div>
+
+    <div class="footer-col">
+      <h3>Useful links</h3>
+      <a class="footer-btn" href="{% url 'privacy_policy' %}">Privacy Policy</a>
+      <a class="footer-btn" href="{% url 'terms_of_use' %}">Terms Of Use</a>
+      <a class="footer-btn" href="{% url 'shipping_policy' %}">Shipping Policy</a>
+      <a class="footer-btn" href="{% url 'return_policy' %}">Return Policy</a>
+    </div>
+
+    <div class="footer-col">
+      <h3>About us</h3>
+      <a class="footer-btn" href="{% url 'about' %}">About us</a>
+    </div>
+
+    <div class="footer-col">
+      <h3>Get in Touch</h3>
+      <a class="footer-btn" href="{% url 'delivery:my_deliveries' %}">Track Your Order</a>
+      <a class="footer-btn" href="{% url 'contact' %}">Contact us</a>
+    </div>
+  </div>
+</footer>
+
+{% endblock %}

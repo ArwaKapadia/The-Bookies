@@ -1,0 +1,68 @@
+{% extends 'store/base.html' %}
+{% block title %}Membership – The Bookies{% endblock %}
+
+{% block content %}
+<div style="max-width:1200px;margin:0 auto">
+  <h1 style="margin-bottom:6px">Memberships</h1>
+  <p class="muted" style="margin-bottom:22px">Choose a plan that suits you. You can upgrade anytime.</p>
+
+<style>
+  .pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  @media(min-width:1280px){.pricing-grid{grid-template-columns:repeat(4,1fr)}}
+  .pricing-card{background:#ffffff;border:1px solid #e7dccf;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.06);overflow:hidden;display:flex;flex-direction:column;transition:transform .18s ease, box-shadow .18s ease}
+  .pricing-card:hover{transform:translateY(-4px);box-shadow:0 10px 26px rgba(0,0,0,.10)}
+  .pc-head{background:linear-gradient(90deg,#A1866F 0%, #8f6f57 100%);color:#fff;padding:18px 20px;position:relative}
+  .pc-ribbon{position:absolute;top:12px;right:-34px;background:#ffd166;color:#3d2a20;padding:4px 40px;font-size:12px;font-weight:800;transform:rotate(20deg);border:1px solid #d1a400;border-radius:4px}
+  .pc-title{margin:0;font-size:20px;font-weight:800;letter-spacing:.3px}
+  .pc-body{padding:20px}
+  .pc-sep{height:1px;background:#efe7de;margin:12px 0;border:none}
+  .pc-price{display:flex;flex-direction:column;gap:6px;margin:4px 0 14px 0}
+  .pc-price .monthly{font-size:30px;font-weight:900;color:#3d2a20}
+  .pc-price .yearly{font-size:14px;color:#6b6b6b}
+  .pc-cta{margin:10px 0 16px 0}
+  .pc-btn{width:100%;background:#A1866F;color:#fff;border:1px solid #000;padding:11px 14px;border-radius:10px;cursor:pointer;font-weight:700;text-decoration:none;display:inline-block;text-align:center}
+  .pc-btn:hover,.pc-btn:focus{background:#965A3E;text-decoration:none}
+  .pc-features{list-style:none;padding-left:0;margin:0;display:flex;flex-direction:column;gap:10px}
+  .pc-features li{display:flex;gap:10px;align-items:flex-start;color:#333}
+  .tick{color:#2e7d32;margin-top:1px}
+  @media(max-width:1100px){.pricing-grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:720px){.pricing-grid{grid-template-columns:1fr}}
+</style>
+
+<div class="pricing-grid">
+  {% for p in plans %}
+  <div class="pricing-card">
+    <div class="pc-head">
+      <h3 class="pc-title">{{ p.name }}</h3>
+      {% if p.key == 'plus' or p.key == 'premium' %}
+        <div class="pc-ribbon">Popular</div>
+      {% endif %}
+    </div>
+    <div class="pc-body">
+      <div class="pc-price">
+        <div class="monthly">₹{{ p.monthly_price|floatformat:0 }} / month</div>
+        <div class="yearly">₹{{ p.yearly_price|floatformat:0 }} / year</div>
+      </div>
+      <hr class="pc-sep"/>
+      <div class="pc-cta" style="display:flex; gap:10px">
+        {% if user.is_authenticated %}
+          <a class="pc-btn" href="{% url 'membership:buy' p.key 'monthly' %}">Buy Monthly</a>
+          <a class="pc-btn" href="{% url 'membership:buy' p.key 'yearly' %}">Buy Yearly</a>
+        {% else %}
+          <a class="pc-btn" href="{% url 'login' %}?next={% url 'membership:buy' p.key 'monthly' %}">Buy Monthly</a>
+          <a class="pc-btn" href="{% url 'login' %}?next={% url 'membership:buy' p.key 'yearly' %}">Buy Yearly</a>
+        {% endif %}
+      </div>
+      <ul class="pc-features">
+        {% for f in p.feature_list %}
+        <li><span class="tick">✔</span><span>{{ f }}</span></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% empty %}
+  <p>No membership plans are available yet.</p>
+  {% endfor %}
+</div>
+</div>
+{% endblock %}

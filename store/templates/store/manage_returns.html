@@ -1,0 +1,135 @@
+{% extends 'store/base.html' %}
+{% block title %}Manage Returns & Replacements{% endblock %}
+
+{% block content %}
+<style>
+  :root { --primary:#4b2e83; --accent:#965A3E; --muted:#6c757d; --card:#ffffff; --border:#E6E6E6; --bg:#FAFAFB; }
+  .dark-mode :root { --card:#1f1f1f; --border:#3a3a3a; --bg:#111; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 10px 16px 24px; }
+
+  .page-header { margin: 4px 0 18px; }
+  .page-title { font-size: 26px; color: var(--primary); letter-spacing: 0.3px; }
+  .page-subtitle { color:#666; margin-top: 4px; }
+  .dark-mode .page-subtitle { color:#cfcfcf; }
+
+  .section-title { display:flex; align-items:center; gap:10px; font-size:20px; color: var(--accent); margin: 18px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--border); }
+  .section-title i { color: var(--accent); }
+
+  .card { background: var(--card); border:1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.06); transition: transform .12s ease, box-shadow .12s ease; }
+  .dark-mode .card { background:#1f1f1f; border-color:#3a3a3a; }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,0.10); }
+
+  .row { display:grid; grid-template-columns: 1fr auto; align-items:center; gap: 12px; }
+  @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+
+  .meta { color:#777; font-size: 14px; margin-top: 4px; }
+  .dark-mode .meta { color:#bdbdbd; }
+
+  .badge { display:inline-block; padding:6px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: .3px; background:#f1f1f1; color:#333; border:1px solid var(--border); }
+  .status-pending { background:#FFF4E5; color:#8a5a00; border-color:#ffd9a6; }
+  .status-approved { background:#E8FFF1; color:#0f7a3a; border-color:#b9efcd; }
+  .status-rejected { background:#FFE8E8; color:#a31212; border-color:#f5bcbc; }
+
+  .actions { display:flex; gap:8px; justify-content:flex-end; }
+  .btn { border:none; border-radius:8px; padding:10px 14px; color:#fff; cursor:pointer; font-weight:600; letter-spacing:.3px; }
+  .btn-approve { background:#28a745; }
+  .btn-reject { background:#dc3545; }
+  .btn-secondary { background: var(--muted); }
+  .btn:hover { filter: brightness(0.95); }
+
+  .empty-state { background: var(--card); border:1px dashed var(--border); border-radius:12px; padding:18px; text-align:center; color:#777; }
+  .dark-mode .empty-state { color:#bdbdbd; }
+</style>
+
+<div class="container">
+  <div class="page-header">
+    <h1 class="page-title">Manage Returns & Replacements</h1>
+    <p class="page-subtitle">Review, approve or reject customer requests. Assignments and ETAs are shown when available.</p>
+  </div>
+
+  <h2 class="section-title"><i class="fa-solid fa-box"></i> Return Requests</h2>
+  {% if return_requests %}
+    {% for rr in return_requests %}
+      <div class="card">
+        <div class="row">
+          <div>
+            <div><strong>Request #{{ rr.id }}</strong> • Order #{{ rr.order.id }} • User: {{ rr.user.username }}</div>
+            <div>Status:
+              <span class="badge {% if rr.status == 'PENDING' %}status-pending{% elif rr.status == 'APPROVED' %}status-approved{% elif rr.status == 'REJECTED' %}status-rejected{% endif %}">
+                {{ rr.get_status_display }}
+              </span>
+            </div>
+            <div>Reason: {{ rr.get_reason_display }}{% if rr.reason == 'OTHER' and rr.other_reason_text %} — {{ rr.other_reason_text }}{% endif %}</div>
+            {% if rr.assigned_agent_name %}
+              <div class="meta">Agent: {{ rr.assigned_agent_name }} ({{ rr.assigned_agent_phone }}) • ETA: {{ rr.pickup_eta|date:"M d, Y h:i A" }}</div>
+            {% endif %}
+            <div class="meta">Created: {{ rr.created_at|date:"M d, Y h:i A" }}</div>
+          </div>
+          {% if rr.status == 'PENDING' %}
+            <div class="actions">
+              <form method="post" style="display:inline;">{% csrf_token %}
+                <input type="hidden" name="rr_id" value="{{ rr.id }}">
+                <input type="hidden" name="action" value="approve">
+                <button class="btn btn-approve" type="submit">Approve</button>
+              </form>
+              <form method="post" style="display:inline;">{% csrf_token %}
+                <input type="hidden" name="rr_id" value="{{ rr.id }}">
+                <input type="hidden" name="action" value="reject">
+                <button class="btn btn-reject" type="submit">Reject</button>
+              </form>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">No return requests yet.</div>
+  {% endif %}
+  <h2 class="section-title" style="margin-top:22px;"><i class="fa-solid fa-arrows-rotate"></i> Replacement Requests</h2>
+  {% if replacement_requests %}
+    {% for rep in replacement_requests %}
+      <div class="card">
+        <div class="row">
+          <div>
+            <div><strong>Request #{{ rep.id }}</strong> • Order #{{ rep.order.id }} • User: {{ rep.user.username }}</div>
+            <div>Status:
+              <span class="badge {% if rep.status == 'PENDING' %}status-pending{% elif rep.status == 'APPROVED' %}status-approved{% elif rep.status == 'REJECTED' %}status-rejected{% endif %}">
+                {{ rep.get_status_display }}
+              </span>
+            </div>
+            <div>Reason: {{ rep.reason }}</div>
+            {% if rep.assigned_agent_name %}
+              <div class="meta">Pickup Agent: {{ rep.assigned_agent_name }} ({{ rep.assigned_agent_phone }}) • ETA: {{ rep.pickup_eta|date:"M d, Y h:i A" }}</div>
+            {% endif %}
+            <div class="meta">Created: {{ rep.created_at|date:"M d, Y h:i A" }}</div>
+          </div>
+          {% if rep.status == 'PENDING' %}
+            <div class="actions">
+              <form method="post" style="display:inline;">{% csrf_token %}
+                <input type="hidden" name="type" value="replacement">
+                <input type="hidden" name="rep_id" value="{{ rep.id }}">
+                <input type="hidden" name="action" value="approve">
+                <button class="btn btn-approve" type="submit">Approve</button>
+              </form>
+              <form method="post" style="display:inline;">{% csrf_token %}
+                <input type="hidden" name="type" value="replacement">
+                <input type="hidden" name="rep_id" value="{{ rep.id }}">
+                <input type="hidden" name="action" value="reject">
+                <button class="btn btn-reject" type="submit">Reject</button>
+              </form>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">No replacement requests yet.</div>
+  {% endif %}
+
+  <a href="{% url 'profile' %}" class="btn btn-secondary">Back</a>
+</div>
+{% endblock %}
+
+
+

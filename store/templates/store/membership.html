@@ -1,0 +1,50 @@
+{% extends 'store/base.html' %}
+{% block title %}Membership – The Bookies{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom:14px">Memberships</h1>
+<p class="muted" style="margin-bottom:22px">Choose a plan that suits you. You can upgrade anytime.</p>
+
+<style>
+  .pricing-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .pricing-card{background:#ffffff;border:1px solid #e7dccf;border-radius:14px;box-shadow:0 6px 14px rgba(0,0,0,.06);overflow:hidden;display:flex;flex-direction:column}
+  .pc-head{background:#A1866F;color:#fff;padding:16px 18px}
+  .pc-title{margin:0;font-size:20px;font-weight:800;letter-spacing:.3px}
+  .pc-body{padding:18px}
+  .pc-price{display:flex;flex-direction:column;gap:6px;margin:6px 0 12px 0}
+  .pc-price .monthly{font-size:28px;font-weight:900;color:#3d2a20}
+  .pc-price .yearly{font-size:14px;color:#6b6b6b}
+  .pc-cta{margin:8px 0 14px 0}
+  .pc-btn{width:100%;background:#A1866F;color:#fff;border:1px solid #000;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:700}
+  .pc-btn:hover{background:#965A3E}
+  .pc-features{list-style:none;padding-left:0;margin:0;display:flex;flex-direction:column;gap:8px}
+  .pc-features li{display:flex;gap:8px;align-items:flex-start}
+  .tick{color:#2e7d32;margin-top:2px}
+  @media(max-width:1100px){.pricing-grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:640px){.pricing-grid{grid-template-columns:1fr}}
+</style>
+
+<div class="pricing-grid">
+  {% for t in tiers %}
+  <div class="pricing-card">
+    <div class="pc-head">
+      <h3 class="pc-title">{{ t.name }}</h3>
+    </div>
+    <div class="pc-body">
+      <div class="pc-price">
+        <div class="monthly">₹{{ t.monthly }} / month</div>
+        <div class="yearly">₹{{ t.yearly }} / year</div>
+      </div>
+      <div class="pc-cta">
+        <button class="pc-btn" type="button" onclick="alert('Buy flow to be integrated')">Buy Now</button>
+      </div>
+      <ul class="pc-features">
+        {% for f in t.features %}
+        <li><span class="tick">✔</span><span>{{ f }}</span></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

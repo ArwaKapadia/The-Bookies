@@ -1,0 +1,48 @@
+{% extends 'store/base.html' %}
+{% block title %}Return Request – Order #{{ order.id }}{% endblock %}
+
+{% block content %}
+<style>
+  .return-container { max-width: 800px; margin: 0 auto; padding: 20px; background: #FAF0E6; border: 2px solid #A1866F; border-radius: 10px; box-shadow: 0 4px 12px rgba(139,69,19,0.15); }
+  .return-container h2 { color: #8B4513; margin-bottom: 16px; }
+  .card { background: #fff; border: 1px solid #E0E0E0; border-radius: 8px; padding: 20px; }
+  .option { display: flex; align-items: flex-start; gap: 10px; margin: 10px 0; }
+  .option label { color: #333; }
+  .textarea { width: 100%; min-height: 120px; border: 2px solid #E0E0E0; border-radius: 6px; padding: 10px; font-family: Georgia, serif; }
+  .submit-btn { background: linear-gradient(135deg, #8B4513, #A0522D); color: #FFF8DC; border: none; border-radius: 8px; padding: 12px 24px; margin-top: 16px; cursor: pointer; font-weight: 600; }
+  .submit-btn:hover { box-shadow: 0 6px 20px rgba(139,69,19,0.25); }
+</style>
+
+<div class="return-container">
+  <h2>Return Request for Order #{{ order.id }}</h2>
+  <div class="card">
+    <form method="post">{% csrf_token %}
+      <p>Please select the reason for your return:</p>
+
+      <div class="option"><input type="radio" name="reason" value="WRONG_ITEM" id="WRONG_ITEM"> <label for="WRONG_ITEM">Wrong item received</label></div>
+      <div class="option"><input type="radio" name="reason" value="DAMAGED" id="DAMAGED"> <label for="DAMAGED">Damaged item received (e.g., torn pages, broken spine, dented cover)</label></div>
+      <div class="option"><input type="radio" name="reason" value="DEFECTIVE" id="DEFECTIVE"> <label for="DEFECTIVE">Defective product (e.g., misprinted pages, missing content)</label></div>
+      <div class="option"><input type="radio" name="reason" value="MISSING" id="MISSING"> <label for="MISSING">Item missing from package</label></div>
+      <div class="option"><input type="radio" name="reason" value="CANCELLED_BEFORE_DISPATCH" id="CANCELLED_BEFORE_DISPATCH"> <label for="CANCELLED_BEFORE_DISPATCH">Order cancelled before dispatch</label></div>
+      <div class="option"><input type="radio" name="reason" value="REJECTED_AT_DELIVERY" id="REJECTED_AT_DELIVERY"> <label for="REJECTED_AT_DELIVERY">Order rejected at delivery</label></div>
+      <div class="option"><input type="radio" name="reason" value="OUT_OF_STOCK_AFTER_CONFIRM" id="OUT_OF_STOCK_AFTER_CONFIRM"> <label for="OUT_OF_STOCK_AFTER_CONFIRM">Product out of stock after order confirmation</label></div>
+      <div class="option"><input type="radio" name="reason" value="SHIPMENT_LOST" id="SHIPMENT_LOST"> <label for="SHIPMENT_LOST">Shipment lost in transit</label></div>
+      <div class="option"><input type="radio" name="reason" value="DIFFERENT_ITEM" id="DIFFERENT_ITEM"> <label for="DIFFERENT_ITEM">Received a different item than ordered</label></div>
+      <div class="option"><input type="radio" name="reason" value="OTHER" id="OTHER"> <label for="OTHER">Other</label></div>
+
+      <div style="margin-top: 12px;">
+        <label for="other_reason_text" style="display:block; font-weight:600; color:#8B4513;">If Other, please describe:</label>
+        <textarea name="other_reason_text" id="other_reason_text" class="textarea" placeholder="Provide additional details (optional)"></textarea>
+      </div>
+
+      <button type="submit" class="submit-btn">Submit Return Request</button>
+    </form>
+  </div>
+  <p style="margin-top:12px; color:#666;">After submission, our team will review your request. You will receive notifications about approval or rejection.</p>
+  <a href="{% url 'profile' %}" class="submit-btn" style="background:#6c757d;">Back to Profile</a>
+  
+</div>
+{% endblock %}
+
+
+

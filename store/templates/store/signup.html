@@ -1,0 +1,359 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Sign Up - The Bookies{% endblock %}
+
+{% block content %}
+<style>
+    .auth-container {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        padding: 20px;
+    }
+
+    .auth-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        width: 100%;
+        max-width: 450px;
+        position: relative;
+    }
+
+    .auth-header {
+        background: linear-gradient(135deg, #A1866F 0%, #7e5e42 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+        position: relative;
+    }
+
+    .auth-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="50" font-size="40" fill="rgba(255,255,255,0.1)">📚</text></svg>') repeat;
+        opacity: 0.3;
+    }
+
+    .auth-header h2 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+        position: relative;
+        z-index: 1;
+    }
+
+    .auth-header p {
+        margin: 10px 0 0 0;
+        opacity: 0.9;
+        font-size: 16px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .auth-body {
+        padding: 40px 30px;
+    }
+
+    .form-row {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .form-row .form-group {
+        flex: 1;
+        margin-bottom: 0;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+        position: relative;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #333;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 15px 20px;
+        border: 2px solid #e1e5e9;
+        border-radius: 10px;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        box-sizing: border-box;
+    }
+
+    .form-group input:focus {
+        outline: none;
+        border-color: #A1866F;
+        box-shadow: 0 0 0 3px rgba(161, 134, 111, 0.1);
+    }
+
+    .form-group input::placeholder {
+        color: #999;
+    }
+
+    .submit-btn {
+        width: 100%;
+        background: linear-gradient(135deg, #A1866F 0%, #7e5e42 100%);
+        color: white;
+        border: none;
+        padding: 15px;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-bottom: 20px;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(161, 134, 111, 0.3);
+    }
+
+    .submit-btn:active {
+        transform: translateY(0);
+    }
+
+    .auth-footer {
+        text-align: center;
+        padding: 20px 30px;
+        background: #f8f9fa;
+        border-top: 1px solid #e9ecef;
+    }
+
+    .auth-footer a {
+        color: #A1866F;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s ease;
+    }
+
+    .auth-footer a:hover {
+        color: #7e5e42;
+    }
+
+    .divider {
+        display: flex;
+        align-items: center;
+        margin: 20px 0;
+        color: #666;
+        font-size: 14px;
+    }
+
+    .divider::before,
+    .divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: #e1e5e9;
+    }
+
+    .divider span {
+        padding: 0 15px;
+    }
+
+    .book-decoration {
+        position: absolute;
+        top: -20px;
+        right: -20px;
+        width: 60px;
+        height: 60px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+    }
+
+    .error-message {
+        background: #fee;
+        color: #c33;
+        padding: 10px 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        border-left: 4px solid #c33;
+        font-size: 14px;
+    }
+
+    .success-message {
+        background: #efe;
+        color: #363;
+        padding: 10px 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        border-left: 4px solid #363;
+        font-size: 14px;
+    }
+
+    .form-errors {
+        background: #fee;
+        color: #c33;
+        padding: 10px 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        border-left: 4px solid #c33;
+        font-size: 14px;
+    }
+
+    .form-errors ul {
+        margin: 5px 0;
+        padding-left: 20px;
+    }
+
+    .benefits {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 25px;
+    }
+
+    .benefits h4 {
+        margin: 0 0 15px 0;
+        color: #A1866F;
+        font-size: 16px;
+    }
+
+    .benefits ul {
+        margin: 0;
+        padding-left: 20px;
+        color: #666;
+        font-size: 14px;
+    }
+
+    .benefits li {
+        margin-bottom: 8px;
+    }
+
+    @media (max-width: 480px) {
+        .auth-container {
+            padding: 10px;
+        }
+        
+        .auth-card {
+            border-radius: 15px;
+        }
+        
+        .auth-header {
+            padding: 25px 20px;
+        }
+        
+        .auth-body {
+            padding: 30px 20px;
+        }
+
+        .form-row {
+            flex-direction: column;
+            gap: 0;
+        }
+    }
+</style>
+
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="book-decoration">📖</div>
+            <h2>Join The Bookies</h2>
+            <p>Start your reading journey today</p>
+        </div>
+        
+        <div class="auth-body">
+            {% if messages %}
+                {% for message in messages %}
+                    {% if message.tags == 'error' %}
+                        <div class="error-message">{{ message }}</div>
+                    {% else %}
+                        <div class="success-message">{{ message }}</div>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+
+            {% if form.errors %}
+                <div class="form-errors">
+                    <strong>Please correct the following errors:</strong>
+                    {{ form.errors }}
+                </div>
+            {% endif %}
+
+            <div class="benefits">
+                <h4>✨ Why join The Bookies?</h4>
+                <ul>
+                    <li>📚 Access to thousands of books</li>
+                    <li>🚚 Fast delivery across India</li>
+                    <li>💝 Exclusive member discounts</li>
+                    <li>📖 Personalized reading recommendations</li>
+                </ul>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="id_first_name">First Name</label>
+                        <input type="text" name="first_name" id="id_first_name" placeholder="Enter first name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="id_last_name">Last Name</label>
+                        <input type="text" name="last_name" id="id_last_name" placeholder="Enter last name" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="id_username">Username</label>
+                    <input type="text" name="username" id="id_username" placeholder="Choose a username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="id_email">Email Address</label>
+                    <input type="email" name="email" id="id_email" placeholder="Enter your email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="id_password1">Password</label>
+                    <input type="password" name="password1" id="id_password1" placeholder="Create a strong password" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="id_password2">Confirm Password</label>
+                    <input type="password" name="password2" id="id_password2" placeholder="Confirm your password" required>
+                </div>
+                
+                <button type="submit" class="submit-btn">
+                    <i class="fa-solid fa-user-plus"></i> Create Account
+                </button>
+            </form>
+            
+            <div class="divider">
+                <span>Already have an account?</span>
+            </div>
+            
+            <div style="text-align: center;">
+                <a href="{% url 'login' %}" style="display: inline-block; padding: 12px 30px; background: #f8f9fa; color: #A1866F; border: 2px solid #A1866F; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.3s ease;">
+                    <i class="fa-solid fa-sign-in-alt"></i> Sign In
+                </a>
+            </div>
+        </div>
+        
+        <div class="auth-footer">
+            <p>By creating an account, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

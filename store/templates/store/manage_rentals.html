@@ -1,0 +1,308 @@
+{% extends "store/base.html" %}
+{% block title %}Manage Rentals{% endblock %}
+
+{% block content %}
+<style>
+    .rentals-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+        background-color: #FAF0E6;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(139, 69, 19, 0.2);
+        border: 2px solid #A1866F;
+    }
+
+    .rentals-container h1 {
+        color: #8B4513;
+        text-align: center;
+        margin-bottom: 30px;
+        font-size: 28px;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    .success-message {
+        background-color: #d4edda;
+        color: #155724;
+        padding: 12px 16px;
+        border-radius: 6px;
+        border-left: 4px solid #28a745;
+        margin-bottom: 20px;
+        font-weight: 500;
+    }
+
+    .rentals-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, #8B4513, #A0522D);
+        color: #FFF8DC;
+        padding: 20px;
+        border-radius: 8px;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(139, 69, 19, 0.3);
+    }
+
+    .stat-card h3 {
+        margin: 0;
+        font-size: 24px;
+    }
+
+    .stat-card p {
+        margin: 5px 0 0 0;
+        font-size: 14px;
+        opacity: 0.9;
+    }
+
+    .table-container {
+        background-color: #FFFFFF;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        border: 1px solid #E0E0E0;
+    }
+
+    .rentals-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0;
+    }
+
+    .rentals-table th {
+        background: linear-gradient(135deg, #8B4513, #A0522D);
+        color: #FFF8DC;
+        padding: 15px 12px;
+        text-align: left;
+        font-weight: 600;
+        font-size: 14px;
+        letter-spacing: 0.5px;
+    }
+
+    .rentals-table td {
+        padding: 15px 12px;
+        border-bottom: 1px solid #F0F0F0;
+        color: #333;
+        font-size: 14px;
+        vertical-align: middle;
+    }
+
+    .rentals-table tr:hover {
+        background-color: #FAF0E6;
+        transition: background-color 0.3s ease;
+    }
+
+    .rentals-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .status-returned {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+
+    .status-active {
+        background-color: #fff3cd;
+        color: #856404;
+        border: 1px solid #ffeaa7;
+    }
+
+    .return-btn {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .return-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        background: linear-gradient(135deg, #20c997, #28a745);
+    }
+
+    .return-btn:active {
+        transform: translateY(0);
+    }
+
+    .rental-id {
+        font-weight: 600;
+        color: #8B4513;
+    }
+
+    .username {
+        font-weight: 500;
+        color: #333;
+    }
+
+    .book-title {
+        font-weight: 500;
+        color: #8B4513;
+        max-width: 200px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .date-field {
+        color: #666;
+        font-size: 13px;
+    }
+
+    .no-rentals {
+        text-align: center;
+        padding: 50px;
+        color: #8B4513;
+        font-size: 18px;
+        background-color: #FFFFFF;
+        border-radius: 8px;
+        border: 1px solid #E0E0E0;
+    }
+
+    @media (max-width: 768px) {
+        .rentals-container {
+            margin: 10px;
+            padding: 15px;
+        }
+
+        .rentals-table {
+            font-size: 12px;
+        }
+
+        .rentals-table th,
+        .rentals-table td {
+            padding: 10px 8px;
+        }
+
+        .rentals-stats {
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .book-title {
+            max-width: 150px;
+        }
+    }
+</style>
+
+<div class="rentals-container">
+<h1>📚 Manage Rentals</h1>
+
+{% if pending_returns_count %}
+<div style="margin: 12px 0; padding: 12px 16px; border-left: 4px solid #dc3545; background:#fff3cd; border-radius:6px;">
+  <strong>{{ pending_returns_count }}</strong> pending return request(s). 
+  <a href="{% url 'manage_returns' %}" style="color:#0c5460; text-decoration: underline; font-weight:600;">Review in Manage Returns</a>
+  or use Admin > Manage Returns.
+  <div style="font-size:12px; color:#856404;">New return requests appear here as a reminder.</div>
+  
+</div>
+{% endif %}
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="success-message">
+                <i class="fa-solid fa-check-circle"></i> {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="rentals-stats">
+        <div class="stat-card">
+            <h3>{{ rentals.count }}</h3>
+            <p>Total Rentals</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ active_rentals|default:"0" }}</h3>
+            <p>Active Rentals</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ returned_rentals|default:"0" }}</h3>
+            <p>Returned Books</p>
+        </div>
+    </div>
+
+    {% if rentals %}
+        <div class="table-container">
+            <table class="rentals-table">
+                <thead>
+                    <tr>
+                        <th>Rental ID</th>
+                        <th>Customer</th>
+                        <th>Book Title</th>
+                        <th>Issue Date</th>
+                        <th>Return Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rental in rentals %}
+                    <tr>
+                        <td class="rental-id">#{{ rental.id }}</td>
+                        <td class="username">{{ rental.user.username }}</td>
+                        <td class="book-title" title="{{ rental.book.title }}">{{ rental.book.title }}</td>
+                        <td class="date-field">{{ rental.issue_date|date:"M d, Y" }}</td>
+                        <td class="date-field">{{ rental.return_date|date:"M d, Y"|default:"N/A" }}</td>
+                        <td>
+                            {% if rental.returned %}
+                                <span class="status-badge status-returned">
+                                    <i class="fa-solid fa-check"></i> Returned
+                                </span>
+                            {% else %}
+                                <span class="status-badge status-active">
+                                    <i class="fa-solid fa-clock"></i> Active
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if not rental.returned %}
+                                <form method="post" style="display:inline;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="rental_id" value="{{ rental.id }}">
+                                    <input type="hidden" name="action" value="mark_returned">
+                                    <button type="submit" class="return-btn">
+                                        <i class="fa-solid fa-undo"></i> Mark Returned
+                                    </button>
+                                </form>
+                            {% else %}
+                                <span style="color: #28a745; font-size: 12px;">
+                                    <i class="fa-solid fa-check-circle"></i> Completed
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="no-rentals">
+            <i class="fa-solid fa-book-open" style="font-size: 48px; margin-bottom: 20px; color: #A1866F;"></i>
+            <p>No rental records found yet.</p>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

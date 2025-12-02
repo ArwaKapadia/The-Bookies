@@ -1,0 +1,131 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Add Book{% endblock %}
+
+{% block content %}
+<style>
+    .add-book-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+        background-color: #FAF0E6;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(139, 69, 19, 0.2);
+        border: 2px solid #A1866F;
+    }
+
+    .add-book-container h2 {
+        color: #8B4513;
+        text-align: center;
+        margin-bottom: 30px;
+        font-size: 28px;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-container {
+        background-color: #FFFFFF;
+        padding: 30px;
+        border-radius: 8px;
+        border: 1px solid #E0E0E0;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #8B4513;
+        font-weight: 600;
+        font-size: 16px;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #E0E0E0;
+        border-radius: 6px;
+        font-size: 14px;
+        font-family: 'Georgia', serif;
+        transition: border-color 0.3s ease;
+        background-color: #FFFFFF;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: #A1866F;
+        box-shadow: 0 0 0 3px rgba(161, 134, 111, 0.1);
+    }
+
+    .form-group textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    .submit-btn {
+        background: linear-gradient(135deg, #8B4513, #A0522D);
+        color: #FFF8DC;
+        padding: 15px 30px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: block;
+        margin: 30px auto 0;
+        min-width: 200px;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(139, 69, 19, 0.3);
+        background: linear-gradient(135deg, #A0522D, #8B4513);
+    }
+
+    .submit-btn:active {
+        transform: translateY(0);
+    }
+
+    .form-help-text {
+        font-size: 12px;
+        color: #666;
+        margin-top: 4px;
+        font-style: italic;
+    }
+</style>
+
+<div class="add-book-container">
+    <h2>📚 Add a New Book</h2>
+    <div class="form-container">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            {% for field in form %}
+                <div class="form-group">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% if field.help_text %}
+                        <div class="form-help-text">{{ field.help_text }}</div>
+                    {% endif %}
+                    {% if field.errors %}
+                        <div style="color: #dc3545; font-size: 12px; margin-top: 4px;">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            
+            <button type="submit" class="submit-btn">
+                <i class="fa-solid fa-plus"></i> Add Book
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

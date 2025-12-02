@@ -1,0 +1,41 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">{{ title }}</h1>
+    
+    <div class="row">
+        {% for agent in agents %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{{ agent.name }}</h5>
+                    <p class="card-text">
+                        <strong>Phone:</strong> {{ agent.phone_number }}<br>
+                        <strong>Email:</strong> {{ agent.email }}<br>
+                        <strong>Warehouse:</strong> {{ agent.base_warehouse.name }}<br>
+                        <strong>Vehicle:</strong> {{ agent.assigned_vehicle|default:"Not assigned" }}<br>
+                        <strong>Status:</strong> 
+                        <span class="badge {% if agent.availability_status == 'Available' %}bg-success{% elif agent.availability_status == 'On Delivery' %}bg-warning{% else %}bg-secondary{% endif %}">
+                            {{ agent.availability_status }}
+                        </span>
+                    </p>
+                </div>
+                <div class="card-footer text-muted">
+                    <small>Created: {{ agent.created_at|date:"M d, Y" }}</small>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                No delivery agents found.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

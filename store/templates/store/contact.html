@@ -1,0 +1,338 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Contact Us – The Bookies{% endblock %}
+
+{% block content %}
+<style>
+    .contact-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 20px;
+        background-color: #FAF0E6;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(139, 69, 19, 0.2);
+        border: 2px solid #A1866F;
+    }
+
+    .contact-container h1 {
+        color: #8B4513;
+        text-align: center;
+        margin-bottom: 30px;
+        font-size: 28px;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    .contact-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        margin-bottom: 30px;
+    }
+
+    .contact-info-section {
+        background-color: #FFFFFF;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        border: 1px solid #E0E0E0;
+    }
+
+    .contact-info-section h2 {
+        color: #8B4513;
+        margin-bottom: 20px;
+        font-size: 22px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .contact-info-section h2 i {
+        color: #A1866F;
+    }
+
+    .contact-item {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+        padding: 15px;
+        background-color: #FAF0E6;
+        border-radius: 6px;
+        border-left: 4px solid #A1866F;
+        transition: transform 0.3s ease;
+    }
+
+    .contact-item:hover {
+        transform: translateX(5px);
+    }
+
+    .contact-item-icon {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #8B4513, #A0522D);
+        color: #FFF8DC;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+    .contact-item-content {
+        flex: 1;
+    }
+
+    .contact-item-label {
+        font-weight: 600;
+        color: #8B4513;
+        font-size: 14px;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .contact-item-value {
+        color: #333;
+        font-size: 16px;
+        word-break: break-word;
+    }
+
+    .contact-item-value a {
+        color: #8B4513;
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+    .contact-item-value a:hover {
+        color: #A0522D;
+        text-decoration: underline;
+    }
+
+    .support-section {
+        background-color: #FFFFFF;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        border: 1px solid #E0E0E0;
+    }
+
+    .support-section h2 {
+        color: #8B4513;
+        margin-bottom: 20px;
+        font-size: 22px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .support-hours {
+        background-color: #FAF0E6;
+        padding: 20px;
+        border-radius: 6px;
+        border-left: 4px solid #28a745;
+        margin-bottom: 20px;
+    }
+
+    .support-hours h3 {
+        color: #8B4513;
+        margin-bottom: 10px;
+        font-size: 16px;
+    }
+
+    .support-hours p {
+        color: #333;
+        margin: 5px 0;
+        font-size: 14px;
+    }
+
+    .quick-help {
+        background-color: #e8f5e8;
+        padding: 20px;
+        border-radius: 6px;
+        border-left: 4px solid #28a745;
+    }
+
+    .quick-help h3 {
+        color: #8B4513;
+        margin-bottom: 10px;
+        font-size: 16px;
+    }
+
+    .quick-help ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .quick-help li {
+        padding: 8px 0;
+        color: #333;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .quick-help li i {
+        color: #28a745;
+        width: 16px;
+    }
+
+    .map-section {
+        background-color: #FFFFFF;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        border: 1px solid #E0E0E0;
+        text-align: center;
+    }
+
+    .map-section h2 {
+        color: #8B4513;
+        margin-bottom: 20px;
+        font-size: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .map-container {
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(139, 69, 19, 0.2);
+        border: 2px solid #A1866F;
+        margin: 0 auto;
+        max-width: 600px;
+    }
+
+    iframe {
+        width: 100%;
+        height: 400px;
+        border: none;
+        display: block;
+    }
+
+    @media (max-width: 768px) {
+        .contact-container {
+            margin: 10px;
+            padding: 15px;
+        }
+
+        .contact-content {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .contact-info-section,
+        .support-section {
+            padding: 20px;
+        }
+
+        iframe {
+            height: 300px;
+        }
+
+        .contact-item {
+            padding: 12px;
+        }
+
+        .contact-item-icon {
+            width: 35px;
+            height: 35px;
+            font-size: 14px;
+        }
+    }
+</style>
+
+<div class="contact-container">
+    <h1>📞 Contact Us</h1>
+
+    <div class="contact-content">
+        <div class="contact-info-section">
+            <h2><i class="fa-solid fa-address-book"></i> Get in Touch</h2>
+            
+            <div class="contact-item">
+                <div class="contact-item-icon">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div class="contact-item-content">
+                    <div class="contact-item-label">Contact Person</div>
+                    <div class="contact-item-value">Arwa Kapadia</div>
+                </div>
+            </div>
+
+            <div class="contact-item">
+                <div class="contact-item-icon">
+                    <i class="fa-solid fa-envelope"></i>
+                </div>
+                <div class="contact-item-content">
+                    <div class="contact-item-label">Email Address</div>
+                    <div class="contact-item-value">
+                        <a href="mailto:arwakapadia27@gmail.com">arwakapadia27@gmail.com</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contact-item">
+                <div class="contact-item-icon">
+                    <i class="fa-solid fa-phone"></i>
+                </div>
+                <div class="contact-item-content">
+                    <div class="contact-item-label">Phone Number</div>
+                    <div class="contact-item-value">
+                        <a href="tel:+918369015561">+91 83690 15561</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contact-item">
+                <div class="contact-item-icon">
+                    <i class="fa-solid fa-map-marker-alt"></i>
+                </div>
+                <div class="contact-item-content">
+                    <div class="contact-item-label">Location</div>
+                    <div class="contact-item-value">Jio World Plaza, Mumbai</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="support-section">
+            <h2><i class="fa-solid fa-headset"></i> Customer Support</h2>
+            
+            <div class="support-hours">
+                <h3><i class="fa-solid fa-clock"></i> Support Hours</h3>
+                <p><strong>Monday - Friday:</strong> 9:00 AM - 6:00 PM</p>
+                <p><strong>Saturday:</strong> 10:00 AM - 4:00 PM</p>
+                <p><strong>Sunday:</strong> Closed</p>
+                <p><strong>Response Time:</strong> Within 24 hours</p>
+            </div>
+
+            <div class="quick-help">
+                <h3><i class="fa-solid fa-question-circle"></i> Quick Help</h3>
+                <ul>
+                    <li><i class="fa-solid fa-book"></i> Book availability and orders</li>
+                    <li><i class="fa-solid fa-truck"></i> Delivery and shipping queries</li>
+                    <li><i class="fa-solid fa-user-circle"></i> Account and profile issues</li>
+                    <li><i class="fa-solid fa-credit-card"></i> Payment and refund support</li>
+                    <li><i class="fa-solid fa-tools"></i> Technical assistance</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="map-section">
+        <h2><i class="fa-solid fa-map"></i> Find Us</h2>
+        <div class="map-container">
+            <iframe
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3770.959018865398!2d72.86453337466496!3d19.065539352301904!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be7c94b37ca8be5%3A0xafb4e0fa3059f590!2sJio%20World%20Plaza!5e0!3m2!1sen!2sin!4v1754108612815!5m2!1sen!2sin"
+                allowfullscreen=""
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

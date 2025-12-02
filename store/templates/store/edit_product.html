@@ -1,0 +1,75 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Edit {{ product.title }}{% endblock %}
+
+{% block content %}
+<style>
+  :root { --primary:#A1866F; --accent:#965A3E; --muted:#6c757d; --card:#ffffff; --border:#E6E6E6; }
+  .dark-mode :root { --card:#1f1f1f; --border:#3a3a3a; }
+
+  .editor-container { max-width: 960px; margin: 0 auto; padding: 12px 16px 24px; }
+  .page-title { font-size: 26px; color: var(--primary); margin-bottom: 6px; letter-spacing:.3px; }
+  .page-subtitle { color:#666; margin-bottom: 14px; }
+  .dark-mode .page-subtitle { color:#cfcfcf; }
+
+  .editor-grid { display:grid; grid-template-columns: 1fr 320px; gap: 16px; align-items:start; }
+  @media (max-width: 900px) { .editor-grid { grid-template-columns: 1fr; } }
+
+  .card { background: var(--card); border:1px solid var(--border); border-radius:12px; padding: 18px; box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+  .dark-mode .card { background:#1f1f1f; border-color:#3a3a3a; }
+
+  form p { margin-bottom: 14px; }
+  form p label { display:block; font-weight:700; color: var(--primary); margin-bottom:6px; }
+  input[type="text"], input[type="number"], input[type="file"], input[type="url"],
+  select, textarea {
+    width: 100%;
+    border:1.5px solid var(--border);
+    border-radius:10px;
+    padding: 10px 12px;
+    font-family: Georgia, serif;
+    background: var(--card);
+    color: inherit;
+  }
+  textarea { min-height: 140px; }
+  input:focus, select:focus, textarea:focus { outline:none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(75,46,131,0.12); }
+
+  .actions { display:flex; gap:10px; margin-top: 10px; }
+  .btn { border:none; border-radius:10px; padding:12px 18px; cursor:pointer; font-weight:700; letter-spacing:.3px; }
+  .btn-primary { background: linear-gradient(135deg, var(--primary), var(--accent)); color:#fff; }
+  .btn-primary:hover { filter: brightness(0.98); box-shadow: 0 8px 24px rgba(111,66,193,0.25); }
+  .btn-secondary { background: var(--muted); color:#fff; }
+
+  .preview { text-align:center; }
+  .preview h4 { font-size: 14px; color:#777; margin-bottom:10px; letter-spacing:.3px; }
+  .dark-mode .preview h4 { color:#bdbdbd; }
+  .preview img { max-width: 100%; border-radius: 10px; border:1px solid var(--border); box-shadow: 0 6px 18px rgba(0,0,0,0.08); }
+</style>
+
+<div class="editor-container">
+  <h1 class="page-title">Edit Book</h1>
+  <p class="page-subtitle">Update details for <strong>{{ product.title }}</strong>.</p>
+
+  <div class="editor-grid">
+    <div class="card">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+          <button type="button" class="btn btn-secondary" onclick="history.back()">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card preview">
+      <h4>Current Cover</h4>
+      {% if product.image %}
+        <img src="{{ product.image.url }}" alt="{{ product.title }} cover">
+      {% else %}
+        <p class="page-subtitle" style="margin:0;">No image uploaded.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+

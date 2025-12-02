@@ -1,0 +1,37 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}About Us – The Bookies{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+  <h1 style="margin-bottom: 16px;">About us</h1>
+  <p style="margin-bottom: 12px; line-height: 1.7;">
+    The Bookies was founded in 1992 with a simple yet passionate mission – to positively impact the world through the power of reading and learning.
+  </p>
+  <p style="margin-bottom: 12px; line-height: 1.7;">
+    Right from our first store in Mumbai to the 120 stores across 40 cities today, we have continued to serve and nurture our community of readers for over 3 decades.
+    As India's leading bookstore retailer, we champion books and nourish a love for the written word through a rich, handpicked collection covering numerous topics.
+  </p>
+  <p style="margin-bottom: 12px; line-height: 1.7;">
+    Our stores are thoughtfully designed with interiors that inspire and relax, allowing quiet spaces to help you discover great books.
+  </p>
+  <p style="margin-bottom: 12px; line-height: 1.7;">
+    In addition to our diverse selection of books, we have premium stationery and toys to make your life a little easier, and a lot more colourful!
+  </p>
+  <p style="margin-bottom: 24px; line-height: 1.7;">
+    At The Bookies, we enjoy curating special events across our stores. We take pride in introducing kids to the joy of reading through weekly reading sessions, events, and other fun activities.
+    We bring our patrons the exciting opportunity to meet new authors as well as literary giants.
+  </p>
+
+  <div style="display: flex; gap: 10px;">
+    <a href="{% url 'home' %}"><button class="nav-btn">Back to Home</button></a>
+    <a href="{% url 'contact' %}"><button class="nav-btn">Contact Us</button></a>
+  </div>
+</div>
+{% endblock %}
+
+
+
+
+

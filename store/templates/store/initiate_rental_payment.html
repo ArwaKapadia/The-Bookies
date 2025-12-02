@@ -1,0 +1,10 @@
+{% extends 'store/base.html' %}
+{% block content %}
+<h2>Proceed to Payment</h2>
+<form method="post" action="{% url 'buy_now' product.id %}">
+    {% csrf_token %}
+    <input type="hidden" name="rent_after_payment" value="1">
+    <input type="hidden" name="return_date" value="{{ return_date }}">
+    <button type="submit" class="nav-btn">Proceed to PayPal</button>
+</form>
+{% endblock %}

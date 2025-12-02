@@ -1,0 +1,208 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Update Profile{% endblock %}
+
+{% block content %}
+<style>
+    .update-profile-container {
+        max-width: 600px;
+        margin: auto;
+        padding: 30px;
+        background-color: #fdf6e3;
+        border: 1px solid #c2a97d;
+        border-radius: 10px;
+    }
+
+    .form-section {
+        background-color: #fff8ec;
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid #d0b793;
+        margin-bottom: 20px;
+    }
+
+    .form-section h3 {
+        color: #593a2a;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #593a2a;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #d0b793;
+        border-radius: 5px;
+        font-size: 16px;
+        background-color: white;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #a1866f;
+        box-shadow: 0 0 5px rgba(161, 134, 111, 0.3);
+    }
+
+    .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 5px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        transition: background-color 0.3s;
+    }
+
+    .btn-primary {
+        background-color: #28a745;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background-color: #218838;
+    }
+
+    .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+        margin-right: 10px;
+    }
+
+    .btn-secondary:hover {
+        background-color: #5a6268;
+    }
+
+    .button-group {
+        text-align: center;
+        margin-top: 30px;
+    }
+
+    .dark-mode .update-profile-container {
+        background-color: #2d2d2d;
+        border-color: #444;
+    }
+
+    .dark-mode .form-section {
+        background-color: #3d3d3d;
+        border-color: #555;
+    }
+
+    .dark-mode .form-control {
+        background-color: #4d4d4d;
+        border-color: #555;
+        color: #ffffff;
+    }
+
+    .dark-mode .form-control:focus {
+        border-color: #a1866f;
+    }
+</style>
+
+<div class="update-profile-container">
+    <h2 style="text-align: center; color: #593a2a; margin-bottom: 30px;">Update Your Profile</h2>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <!-- User Information -->
+        <div class="form-section">
+            <h3>Basic Information</h3>
+            
+            <div class="form-group">
+                <label for="{{ user_form.first_name.id_for_label }}">First Name</label>
+                {{ user_form.first_name }}
+                {% if user_form.first_name.errors %}
+                    <div style="color: red; font-size: 14px; margin-top: 5px;">
+                        {{ user_form.first_name.errors.0 }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ user_form.last_name.id_for_label }}">Last Name</label>
+                {{ user_form.last_name }}
+                {% if user_form.last_name.errors %}
+                    <div style="color: red; font-size: 14px; margin-top: 5px;">
+                        {{ user_form.last_name.errors.0 }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ user_form.email.id_for_label }}">Email Address</label>
+                {{ user_form.email }}
+                {% if user_form.email.errors %}
+                    <div style="color: red; font-size: 14px; margin-top: 5px;">
+                        {{ user_form.email.errors.0 }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Profile Information -->
+        <div class="form-section">
+            <h3>Profile Details</h3>
+            
+            <div class="form-group">
+                <label for="{{ profile_form.profile_picture.id_for_label }}">Profile Picture</label>
+                {{ profile_form.profile_picture }}
+                {% if profile_form.profile_picture.errors %}
+                    <div style="color: red; font-size: 14px; margin-top: 5px;">
+                        {{ profile_form.profile_picture.errors.0 }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ profile_form.phone_number.id_for_label }}">Phone Number</label>
+                {{ profile_form.phone_number }}
+                {% if profile_form.phone_number.errors %}
+                    <div style="color: red; font-size: 14px; margin-top: 5px;">
+                        {{ profile_form.phone_number.errors.0 }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ profile_form.birthdate.id_for_label }}">Birthdate</label>
+                {{ profile_form.birthdate }}
+                {% if profile_form.birthdate.errors %}
+                    <div style="color: red; font-size: 14px; margin-top: 5px;">
+                        {{ profile_form.birthdate.errors.0 }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ profile_form.address.id_for_label }}">Address</label>
+                {{ profile_form.address }}
+                {% if profile_form.address.errors %}
+                    <div style="color: red; font-size: 14px; margin-top: 5px;">
+                        {{ profile_form.address.errors.0 }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="button-group">
+            <a href="{% url 'profile' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Update Profile</button>
+        </div>
+    </form>
+
+    
+</div>
+{% endblock %}

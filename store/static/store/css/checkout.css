@@ -1,0 +1,31 @@
+:root{--bg:#fbf2e9;--paper:#fff8f0;--ink:#3e2723;--muted:#816b60;--accent:#8b5e3c;--accent-2:#cc8b5e;--ring:rgba(0,0,0,.08)}
+.checkout-page{background:var(--bg);padding:20px}
+.checkout-title{margin:10px 0 20px;color:var(--ink)}
+.alert-list{margin:10px 0}
+.alert{background:#fff3e0;color:#5d4037;padding:10px;border-radius:8px;border:1px solid #f1d1a6;margin-bottom:8px}
+.checkout-grid{display:grid;grid-template-columns:2fr 1fr;gap:18px}
+.card{background:var(--paper);border-radius:14px;box-shadow:0 10px 24px var(--ring);padding:16px;border:1px solid #efd9c9}
+.card-title{font-weight:600;color:var(--ink);margin:0 0 10px}
+.address-list{display:flex;flex-direction:column;gap:12px}
+.address-item{display:flex;gap:10px;border:1px solid #ead9cf;border-radius:12px;padding:12px;background:#fff;cursor:pointer;align-items:flex-start}
+.address-item:hover{box-shadow:0 6px 14px var(--ring)}
+.address-item input{margin-top:4px}
+.address-body{display:flex;flex-direction:column}
+.badge{display:inline-block;background:#f0d9c2;color:#6b3e2b;padding:3px 8px;border-radius:999px;font-size:12px;margin-bottom:6px}
+.muted{color:var(--muted);font-size:13px}
+.actions{margin-top:14px;display:flex;gap:10px}
+.btn{border:none;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:600}
+.btn.primary{background:#2e7d32;color:#fff}
+.btn.ghost{background:#6b3e2b10;color:#6b3e2b;border:1px solid #6b3e2b30}
+.btn.amber{background:linear-gradient(180deg,#e3a15a,#bf6b2a);color:#fff}
+.input{width:100%;padding:10px 12px;border:1px solid #e2c9b9;border-radius:10px;background:#fff8f6;color:var(--ink)}
+.coupon-actions{margin-top:10px}
+.items{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;justify-content:space-between;border-bottom:1px dashed #ead9cf;padding:6px 0}
+.price{font-weight:600}
+.totals{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.row{display:flex;justify-content:space-between}
+.row.discount{color:#1b5e20}
+.row.grand{font-weight:800;color:#2d1b14}
+.right-column{display:flex;flex-direction:column;gap:18px}
+@media (max-width: 900px){.checkout-grid{grid-template-columns:1fr}}

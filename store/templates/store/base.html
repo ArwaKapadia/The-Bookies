@@ -1,0 +1,325 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}Bookies{% endblock %}</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  
+  <!-- Chatbot CSS -->
+  <link rel="stylesheet" href="{% static 'chatbot/chatbot.css' %}">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: 'Georgia', serif;
+      background-color: white;
+      color: #333;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .dark-mode {
+      background-color: #1a1a1a;
+      color: #ffffff;
+    }
+
+    .dark-mode .navbar {
+      background-color: #2d2d2d;
+      border-bottom: 1px solid #444;
+    }
+
+    .dark-mode .nav-btn {
+      color: #ffffff;
+      border-color: #ffffff;
+    }
+
+    .dark-mode .nav-btn:hover {
+      background-color: #444;
+    }
+
+    .dark-mode .dropdown-menu {
+      background-color: #2d2d2d;
+      border-color: #444;
+    }
+
+    .dark-mode .dropdown-menu a,
+    .dark-mode .dropdown-menu form button {
+      color: #ffffff;
+    }
+
+    .dark-mode .dropdown-menu a:hover,
+    .dark-mode .dropdown-menu form button:hover {
+      background-color: #444;
+    }
+
+    .navbar {
+      width: 100%;
+      background-color: #A1866F;
+      border-bottom: 1px solid #010000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 30px;
+      height: 60px;
+    }
+
+    .nav-btn {
+      margin-left: 10px;
+      background-color: transparent;
+      color: #000;
+      padding: 8px 16px;
+      border: 1.5px solid #000000;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s ease-in-out;
+    }
+
+    .nav-btn:hover {
+      background-color: #965A3E;
+      color: white;
+    }
+
+    .dark-mode-toggle {
+      background-color: transparent;
+      color: #000;
+      padding: 8px 12px;
+      border: 1.5px solid #000000;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s ease-in-out;
+      margin-left: 10px;
+    }
+
+    .dark-mode .dark-mode-toggle {
+      color: #ffffff;
+      border-color: #ffffff;
+    }
+
+    .dark-mode-toggle:hover {
+      background-color: #965A3E;
+      color: white;
+    }
+
+    .messages {
+      margin: 10px 0;
+      padding: 10px;
+      border-left: 4px solid green;
+      background-color: #e0ffe0;
+      color: #333;
+    }
+
+    .dark-mode .messages {
+      background-color: #2d4d2d;
+      color: #ffffff;
+    }
+
+    .content { padding: 20px; }
+
+    .profile-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .profile-icon-btn {
+      background-color: #FFD700;
+      border-radius: 50%;
+      padding: 10px 12px;
+      cursor: pointer;
+      border: none;
+      font-size: 16px;
+    }
+
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 50px;
+      background-color: white;
+      border: 1px solid #ccc;
+      min-width: 160px;
+      border-radius: 6px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+    }
+
+    .dropdown-menu a,
+    .dropdown-menu form button {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      text-align: left;
+      background: none;
+      border: none;
+      font-family: 'Georgia', serif;
+      font-size: 15px;
+      color: #333;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .dropdown-menu a:hover,
+    .dropdown-menu form button:hover {
+      background-color: #f0f0f0;
+      color: #000;
+    }
+
+    .profile-dropdown.active .dropdown-menu {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ✅ NAVBAR -->
+<div class="navbar">
+  <div style="display: flex; align-items: center;">
+    <img src="{% static 'images/logo.png' %}" alt="Logo" style="height: 65px; margin-right: 10px; border-radius: 50%;">
+    <a href="{% url 'home' %}" style="text-decoration: none; font-size: 20px; font-weight: bold; color: black;">
+      The Bookies
+    </a>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 10px;">
+
+    {% if user.is_authenticated %}
+      
+      {% if user.profile.user_type == "ADMIN" %}
+        <!-- ADMIN ONLY: Dropdowns -->
+        <div class="profile-dropdown" id="adminAddDropdown">
+          <button class="nav-btn" onclick="document.getElementById('adminAddDropdown').classList.toggle('active')">Add</button>
+          <div class="dropdown-menu">
+            <a href="{% url 'add_product' %}">Add Books</a>
+            <a href="{% url 'add_coupon' %}">Add Coupons</a>
+            <a href="{% url 'add_category' %}">Add Category</a>
+          </div>
+        </div>
+
+        <div class="profile-dropdown" id="adminOrderDropdown" style="margin-left: 6px;">
+          <button class="nav-btn" onclick="document.getElementById('adminOrderDropdown').classList.toggle('active')">Manage</button>
+          <div class="dropdown-menu">
+            <a href="{% url 'manage_orders' %}">Manage Orders</a>
+            <a href="{% url 'manage_returns' %}">Manage Returns &amp; Replacements</a>
+            <a href="{% url 'manage_rentals' %}">Manage Rentals</a>
+            <a href="{% url 'manage_coupons' %}">Manage Coupons</a>
+            <a href="{% url 'membership:manage' %}">Manage Membership</a>
+            <a href="{% url 'membership:manage_free' %}">Manage Free Rentals</a>
+          </div>
+        </div>
+
+      {% elif user.profile.user_type == "CUSTOMER" %}
+        <!-- CUSTOMER ONLY -->
+        <a href="{% url 'view_cart' %}"><button class="nav-btn"><i class="fa-solid fa-cart-shopping"></i></button></a>
+      {% endif %}
+
+      <!-- COMMON FOR LOGGED-IN USERS -->
+      {% if user.profile.user_type != "ADMIN" %}
+        <a href="{% url 'contact' %}"><button class="nav-btn">Contact Us</button></a>
+      {% endif %}
+
+      {% if user.is_authenticated %}
+        <!-- Notifications Bell -->
+        <a href="{% url 'notifications_list' %}">
+          <button class="nav-btn" title="Notifications">
+            <i class="fa-solid fa-bell"></i>
+          </button>
+        </a>
+        
+      {% endif %}
+
+    {% else %}
+      <!-- GUEST ONLY -->
+      <a href="{% url 'contact' %}"><button class="nav-btn">Contact Us</button></a>
+    {% endif %}
+
+    
+
+    <!-- 👤 Profile Dropdown -->
+    <div class="profile-dropdown" id="profileDropdown">
+      <button class="profile-icon-btn" onclick="toggleDropdown()">
+        <i class="fa-solid fa-user"></i>
+      </button>
+      <div class="dropdown-menu">
+        {% if user.is_authenticated %}
+          <a href="{% url 'profile' %}">My Profile</a>
+          <a href="{% url 'membership:list' %}">Membership</a>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Logout</button>
+          </form>
+        {% else %}
+          <a href="{% url 'membership:list' %}">Membership</a>
+          <a href="{% url 'login' %}">Login</a>
+          <a href="{% url 'signup' %}">Signup</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ FLASH MESSAGES -->
+{% if messages %}
+  <div class="messages">
+    {% for message in messages %}
+      <p>{{ message }}</p>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<!-- ✅ MAIN CONTENT BLOCK -->
+<div class="content">
+  {% block content %}{% endblock %}
+</div>
+
+<script>
+  function toggleDropdown() {
+    const dropdown = document.getElementById('profileDropdown');
+    dropdown.classList.toggle('active');
+  }
+
+  function toggleDarkMode() {
+    const body = document.body;
+    const darkModeButton = document.getElementById('darkModeToggle');
+    const icon = darkModeButton.querySelector('i');
+    
+    body.classList.toggle('dark-mode');
+    
+    if (body.classList.contains('dark-mode')) {
+      icon.className = 'fa-solid fa-sun';
+      localStorage.setItem('darkMode', 'enabled');
+    } else {
+      icon.className = 'fa-solid fa-moon';
+      localStorage.setItem('darkMode', 'disabled');
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const darkMode = localStorage.getItem('darkMode');
+    const darkModeButton = document.getElementById('darkModeToggle');
+    const icon = darkModeButton.querySelector('i');
+    
+    if (darkMode === 'enabled') {
+      document.body.classList.add('dark-mode');
+      icon.className = 'fa-solid fa-sun';
+    }
+  });
+
+  document.addEventListener('click', function (event) {
+    const dropdown = document.getElementById('profileDropdown');
+    if (!dropdown.contains(event.target)) {
+      dropdown.classList.remove('active');
+    }
+  });
+</script>
+
+<!-- Chatbot JavaScript -->
+<script src="{% static 'chatbot/chatbot.js' %}"></script>
+
+</body>
+</html>

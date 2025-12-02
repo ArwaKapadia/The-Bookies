@@ -1,0 +1,212 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+<style>
+  /* Professional, airy layout using site palette */
+  :root{--bg:#fdf6e3;--panel:#fffdf7;--ink:#3d2a20;--muted:#6b6b6b;--primary:#A1866F;--accent:#965A3E;--ok:#28a745;--ring:rgba(0,0,0,.04);--border:#e7d8bf;--border-strong:#d0b793}
+  .shell{background:var(--bg);padding:24px;border-radius:12px;border:1px solid var(--border)}
+  .header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+  .badge-pill{background:var(--primary);color:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:12px;letter-spacing:.3px;border:1px solid #01000022}
+  .title{font-size:28px;color:var(--ink);font-weight:800;font-family:'Georgia', serif}
+  .sub{color:var(--muted);font-size:14px}
+
+  /* Top progress (replaces left rail) */
+  .progress{display:flex;gap:18px;margin:12px 0 20px 0}
+  .prog-step{display:flex;align-items:center;gap:8px;color:#7a6a5a;font-weight:700}
+  .prog-num{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#efe4cf;color:#3d2a20;border:1px solid var(--border-strong);font-weight:800}
+  .prog-step.active .prog-num{background:#e0cdb1}
+
+  /* Two-column layout: content + summary */
+  .layout{display:grid;grid-template-columns:1fr 360px;gap:24px}
+
+  .panel{background:var(--panel);border:1px solid var(--border-strong);border-radius:12px;padding:20px;box-shadow:0 4px 16px var(--ring)}
+  .panel h3{margin:0 0 14px 0;color:#3d2a20;font-family:'Georgia', serif}
+  .panel + .panel{margin-top:16px}
+
+  .address-list{display:grid;grid-template-columns:1fr;gap:14px}
+  .address-card{display:grid;grid-template-columns:22px 1fr;gap:12px;border:1px dashed var(--border-strong);border-radius:10px;padding:14px;background:#fff}
+  .address-card input[type=radio]{margin-top:3px}
+  .address-card:hover{box-shadow:0 8px 18px var(--ring)}
+  .default-tag{justify-self:start;background:#fff7d1;border:1px solid var(--border-strong);color:#3d2a20;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;margin-bottom:6px}
+  .muted{color:var(--muted);font-size:13px}
+
+  .coupon-row{display:flex;gap:10px;margin-top:8px}
+  .input{flex:1;padding:12px 14px;border:1px solid var(--border-strong);border-radius:8px;background:#fff}
+  .btn{border:1px solid #010000;color:#000;border-radius:8px;padding:12px 16px;cursor:pointer;font-weight:700;background:transparent;text-decoration:none;display:inline-block}
+  .btn:link,.btn:visited{ text-decoration:none }
+  .btn:hover{ text-decoration:none }
+  .btn.ok{background:#28a745;border-color:#1e7e34;color:#fff}
+  .btn.ghost{background:#fff;color:#000;border-color:#000}
+  .btn.brand{background:#A1866F;border-color:#010000;color:#fff}
+  .btn.brand:hover{background:#965A3E;color:#fff}
+
+  /* Coupons modal */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:1000}
+  .modal{background:#fffdf7;border:1px solid var(--border-strong);border-radius:12px;max-width:680px;width:92%;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .modal header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border-strong)}
+  .modal header h4{margin:0;color:#3d2a20;font-family:'Georgia', serif}
+  .modal .body{padding:14px 16px}
+  .coupon-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .coupon-card{border:1px solid var(--border-strong);background:#fff;border-radius:10px;padding:12px;display:flex;justify-content:space-between;align-items:center}
+  .coupon-meta{display:flex;flex-direction:column;gap:4px}
+  .coupon-code{font-weight:800;color:#3d2a20;font-family:'Georgia', serif}
+  .coupon-note{font-size:12px;color:#6b6b6b}
+  @media (max-width:600px){.coupon-grid{grid-template-columns:1fr}}
+
+  .summary{position:sticky;top:80px}
+  .summary h3{margin-bottom:8px}
+  .summary .line{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--border-strong);color:#3d2a20}
+  .summary .line.total{font-weight:900;color:#3d2a20;border-bottom:none;font-size:18px;padding-top:12px}
+  .item-row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dotted var(--border-strong)}
+
+  /* alerts */
+  .alert-list{margin:10px 0}
+  .alert{background:#fffbe6;color:#3d2a20;padding:10px;border-radius:8px;border:1px solid var(--border-strong);margin-bottom:8px}
+
+  @media (max-width: 1100px){.layout{grid-template-columns:1fr;}.summary{position:static}}
+</style>
+
+<div class="shell">
+  <div class="header">
+    <span class="badge-pill">Secure Checkout</span>
+    <div>
+      <div class="title">Complete your order</div>
+      <div class="sub">Choose address, apply a coupon, then confirm.</div>
+    </div>
+  </div>
+
+  <!-- Clean top progress indicator -->
+  <div class="progress" aria-label="Checkout steps">
+    <div class="prog-step active"><span class="prog-num">1</span> Delivery</div>
+    <div class="prog-step"><span class="prog-num">2</span> Coupon</div>
+    <div class="prog-step"><span class="prog-num">3</span> Review</div>
+  </div>
+
+  {% if messages %}
+    <div class="alert-list">
+      {% for message in messages %}
+        <div class="alert">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="layout">
+    <!-- Content column: Address + Coupon -->
+    <section class="panel">
+      <h3>Delivery Address</h3>
+      {% if addresses %}
+      <form method="post">
+        {% csrf_token %}
+        <div class="address-list">
+          {% for addr in addresses %}
+          <label class="address-card">
+            <input type="radio" name="address_id" value="{{ addr.id }}" {% if addr.id == selected_address_id %}checked{% endif %}>
+            <div>
+              {% if addr.is_default %}<span class="default-tag">DEFAULT</span>{% endif %}
+              <div>{{ addr.line1 }}</div>
+              {% if addr.line2 %}<div>{{ addr.line2 }}</div>{% endif %}
+              <div class="muted">{{ addr.city }}, {{ addr.state }} {{ addr.postal_code }} • {{ addr.country }}</div>
+            </div>
+          </label>
+          {% endfor %}
+        </div>
+        <div style="margin-top:18px;padding-top:12px;border-top:1px dashed var(--border-strong)">
+          <a class="btn brand" href="{% url 'add_address' %}?next={{ request.get_full_path|urlencode }}">Add another address</a>
+        </div>
+
+        <h3 style="margin-top:22px">Apply Coupon</h3>
+        <div class="coupon-row">
+          <button class="btn brand" type="button" onclick="openCoupons()">View Coupons</button>
+          <input id="couponInput" class="input" name="coupon_code" value="{{ coupon_code }}" placeholder="SPRING10, READMORE…" />
+          <button class="btn brand" type="submit">Apply</button>
+        </div>
+
+        <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn ok" name="action" value="confirm" type="submit">Checkout</button>
+          <a class="btn brand" href="{% url 'view_cart' %}">Back to Cart</a>
+        </div>
+      </form>
+      {% else %}
+        <p class="muted">No address found.</p>
+        <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap">
+          <a class="btn ghost" href="{% url 'add_address' %}?next={{ request.get_full_path|urlencode }}">Add an address</a>
+          <a class="btn ghost" href="{% url 'view_cart' %}">Back to Cart</a>
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- Right: Sticky Summary -->
+    <aside class="panel summary">
+      <h3>Order Summary</h3>
+      <div>
+        {% for p in products %}
+          <div class="item-row"><span>{{ p.title }}</span><span>₹ {{ p.price|floatformat:2 }}</span></div>
+        {% endfor %}
+      </div>
+      <div class="line"><span>Subtotal</span><span>₹ {{ subtotal|floatformat:2 }}</span></div>
+      <div class="line"><span>Tax ({{ tax_rate_percent }}%)</span><span>₹ {{ tax|floatformat:2 }}</span></div>
+      <div class="line"><span>Delivery</span><span>₹ {{ delivery|floatformat:2 }}</span></div>
+      {% if discount and discount > 0 %}
+      <div class="line"><span>Discount</span><span>- ₹ {{ discount|floatformat:2 }}</span></div>
+      {% endif %}
+      <div class="line total"><span>Grand Total</span><span>₹ {{ grand_total|floatformat:2 }}</span></div>
+    </aside>
+  </div>
+</div>
+
+<!-- Coupons Modal -->
+<div id="couponsModal" class="modal-backdrop" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="couponModalTitle">
+    <header>
+      <h4 id="couponModalTitle">Available Coupons</h4>
+      <button class="btn" type="button" onclick="closeCoupons()">Close</button>
+    </header>
+    <div class="body">
+      {% if active_coupons %}
+      <div class="coupon-grid">
+        {% for c in active_coupons %}
+        <div class="coupon-card">
+          <div class="coupon-meta">
+            <div class="coupon-code">{{ c.code }}</div>
+            <div class="coupon-note">
+              {% if c.reason %}{{ c.reason }}{% else %}
+                {% if c.type == 'PERCENT' %}{{ c.value|floatformat:0 }}% off{% else %}₹ {{ c.value|floatformat:2 }} off{% endif %}
+              {% endif %}
+            </div>
+          </div>
+          <button class="btn ok" type="button" onclick="copyCoupon('{{ c.code }}', this)">Copy Code</button>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted">No coupons available right now.</p>
+      {% endif %}
+    </div>
+  </div>
+  <script>
+    function openCoupons(){
+      document.getElementById('couponsModal').style.display='flex';
+    }
+    function closeCoupons(){
+      document.getElementById('couponsModal').style.display='none';
+    }
+    function copyCoupon(code, btn){
+      const input = document.getElementById('couponInput');
+      if(input){ input.value = code; }
+      if(navigator.clipboard && window.isSecureContext){
+        navigator.clipboard.writeText(code).catch(()=>{});
+      }
+      if(btn){
+        const old = btn.textContent; btn.textContent = 'Copied!';
+        setTimeout(()=>{ btn.textContent = old; }, 1200);
+      }
+    }
+    // Close modal when clicking on backdrop
+    document.getElementById('couponsModal').addEventListener('click', function(e){
+      if(e.target === this){ closeCoupons(); }
+    });
+  </script>
+</div>
+{% endblock %}

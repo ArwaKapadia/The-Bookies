@@ -1,0 +1,62 @@
+{% extends 'store/base.html' %}
+{% block title %}Add Address{% endblock %}
+{% block content %}
+<style>
+  .panel {max-width: 600px; margin: 20px auto; background: #fff8ec; border: 1px solid #d0b793; border-radius: 10px; padding: 20px}
+  .panel h2 {color:#593a2a; margin:0 0 14px; font-family:'Georgia', serif}
+  .form-group{margin-bottom:12px}
+  label{display:block;margin-bottom:6px;color:#593a2a;font-weight:700}
+  input[type="text"], input[type="checkbox"]{width:100%;padding:10px;border:1px solid #d0b793;border-radius:5px;background:#fff}
+  .inline{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .actions{margin-top:16px;display:flex;gap:10px}
+  .btn{padding:10px 14px;border:1px solid #000;border-radius:6px;cursor:pointer;font-weight:700;background:#fff}
+  .btn.primary{background:#28a745;color:#fff;border-color:#1e7e34}
+</style>
+<div class="panel">
+  <h2>Add New Address</h2>
+  <form method="post">
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}" />{% endif %}
+    <div class="form-group">
+      <label for="id_label">Label</label>
+      {{ form.label }}
+    </div>
+    <div class="form-group">
+      <label for="id_line1">Address Line 1</label>
+      {{ form.line1 }}
+    </div>
+    <div class="form-group">
+      <label for="id_line2">Address Line 2</label>
+      {{ form.line2 }}
+    </div>
+    <div class="inline">
+      <div class="form-group">
+        <label for="id_city">City</label>
+        {{ form.city }}
+      </div>
+      <div class="form-group">
+        <label for="id_state">State</label>
+        {{ form.state }}
+      </div>
+    </div>
+    <div class="inline">
+      <div class="form-group">
+        <label for="id_postal_code">Postal Code</label>
+        {{ form.postal_code }}
+      </div>
+      <div class="form-group">
+        <label for="id_country">Country</label>
+        {{ form.country }}
+      </div>
+    </div>
+    <div class="form-group" style="display:flex; gap:8px; align-items:center;">
+      {{ form.is_default }}
+      <label for="id_is_default" style="margin:0;">Set as default</label>
+    </div>
+    <div class="actions">
+      <a class="btn" href="{{ next|default:request.META.HTTP_REFERER|default:'#' }}">Cancel</a>
+      <button class="btn primary" type="submit">Save Address</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
